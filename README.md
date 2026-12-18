@@ -59,12 +59,12 @@ Prefer to have Codex or Claude Code do the setup? [Copy this prompt](docs/setup.
 
 These are the choices in the demo. You can make different ones.
 
-| Assistant | What I share | What it does |
-| --- | --- | --- |
-| **Hermes** | I trust it with the next 14 days of my calendar, including times and locations, plus all of Threads and Inventory. | Adds our meeting time directly. It also checks the gear I own and schedules a test run for movie night. |
-| **小豆** | Just the next seven days of calendar titles, dates and times. No rooms or meeting notes. | Spots the 15:00 review and asks to set aside 20 minutes at 14:40 to prepare two questions. |
-| **Muse** | All of Wallet, including subscriptions, credit card bills, balances and memberships. It can’t see my calendar or job applications. | Suggests a reminder before the next bill and photo storage renewal. It can’t make payments. |
-| **Grok Bot** | The only assistant here with access to Career. | The radio station wants two samples. It suggests picking the recordings the night before the interview. The calendar title leaves out the employer. |
+| Agent | What I share and why |
+| --- | --- |
+| **Hermes** | I trust it to **add events directly**. It can see the next 14 days of events, including times and places, plus all of Threads and Inventory. It added our 08:40 meetup and scheduled a projector test with gear I already own. |
+| **小豆** | I share **one week of plans**, just titles, dates and times. It sees the 15:00 design review and suggests I prepare two questions at 14:40. It can’t see the room or the budget note. |
+| **Muse** | I let it **keep track of bills**. It can see all of Wallet, including subscriptions, credit card bills, balances and memberships. It suggests checking both the bill and the photo storage renewal the day before the bill is due. It can’t pay bills, read my calendar or see my job applications. |
+| **Grok Bot** | Only Grok Bot can see **my job applications**. The radio station wants samples of my work. It suggests I use the evening before the interview to choose two recordings I’m allowed to share. The event title leaves out the station’s name. |
 
 ![Hermes can add events directly. The other three assistants need approval and have different read permissions.](docs/images/agents.png)
 
