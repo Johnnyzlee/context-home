@@ -12,12 +12,17 @@ In the [local demo](#try-the-demo), Muse suggests setting aside time to review a
 
 You can add plans through any assistant you authorize. In the demo, Hermes can add events directly. The other three need your approval.
 
-| Task | Example |
-| --- | --- |
-| [Coordinate a trip](docs/tour.md#catching-a-train) | **Hermes** can read the next 14 days of events, including times and places. It sees a train departing at 09:10 and adds an 08:40 meeting at the north entrance of Central Station. |
-| [Prepare for a meeting](docs/tour.md#tomorrows-meeting) | **小豆** can see titles, dates and times for the next seven days. It suggests preparing two questions at 14:40 for the 15:00 design review. The room and budget note stay private. |
-| [Review upcoming charges](docs/tour.md#suggesting-events-without-reading-my-calendar) | A credit card bill and a photo storage renewal fall a day apart. **Muse** suggests reviewing both at 19:00 the evening before the bill is due. Context Home cannot make payments. |
-| [Plan for an interview](docs/tour.md#suggesting-events-without-reading-my-calendar) | Only **Grok Bot** has access to your applications. Harbor Radio has asked for two field recordings. Grok Bot suggests setting aside the evening before the interview to choose clips you have permission to share. |
+**[Coordinate a trip](docs/tour.md#catching-a-train)**<br>
+Hermes can read the next 14 days of events, including times and places. It sees a train departing at 09:10 and adds an 08:40 meeting at the north entrance of Central Station.
+
+**[Prepare for a meeting](docs/tour.md#tomorrows-meeting)**<br>
+小豆 can see titles, dates and times for the next seven days. It suggests preparing two questions at 14:40 for the 15:00 design review. The room and budget note stay private.
+
+**[Review upcoming charges](docs/tour.md#suggesting-events-without-reading-my-calendar)**<br>
+A credit card bill and a photo storage renewal fall a day apart. Muse suggests reviewing both at 19:00 the evening before the bill is due. Context Home cannot make payments.
+
+**[Plan for an interview](docs/tour.md#suggesting-events-without-reading-my-calendar)**<br>
+Only Grok Bot has access to your applications. Harbor Radio has asked for two field recordings. Grok Bot suggests setting aside the evening before the interview to choose clips you have permission to share.
 
 ![Each assistant has its own permissions for reading records and adding events.](docs/images/agents.png)
 
