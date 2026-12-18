@@ -1,0 +1,40 @@
+-- Owner-only AI directory. No seed rows; existing Quant tables are unchanged.
+CREATE TABLE ai_companies (
+  id uuid PRIMARY KEY,
+  name text NOT NULL CHECK (length(btrim(name)) BETWEEN 1 AND 160),
+  description text NOT NULL DEFAULT '' CHECK (length(description) <= 300),
+  locations text[] NOT NULL DEFAULT '{}',
+  roles text[] NOT NULL DEFAULT '{}',
+  website text NOT NULL DEFAULT '' CHECK (length(website) <= 2000),
+  careers_url text NOT NULL DEFAULT '' CHECK (length(careers_url) <= 2000),
+  summary text NOT NULL DEFAULT '' CHECK (length(summary) <= 10000),
+  full_time text NOT NULL DEFAULT '' CHECK (length(full_time) <= 4000),
+  internship text NOT NULL DEFAULT '' CHECK (length(internship) <= 4000),
+  notes text NOT NULL DEFAULT '' CHECK (length(notes) <= 4000),
+  record text NOT NULL DEFAULT '' CHECK (length(record) <= 4000),
+  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (cardinality(locations) <= 20 AND cardinality(roles) <= 20)
+);
+CREATE UNIQUE INDEX ai_companies_name ON ai_companies (lower(name));
+CREATE INDEX ai_companies_updated ON ai_companies (updated_at DESC, id DESC);
+
+-- statement-breakpoint
+
+CREATE TABLE ai_materials (
+  id uuid PRIMARY KEY,
+  company_id uuid NOT NULL REFERENCES ai_companies(id) ON DELETE CASCADE,
+  title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 160),
+  body text NOT NULL CHECK (length(btrim(body)) BETWEEN 1 AND 20000),
+  kind text NOT NULL DEFAULT 'unsorted' CHECK (kind IN ('unsorted','official','experience','reflection')),
+  topic text NOT NULL DEFAULT 'general' CHECK (topic IN ('general','recruiting','compensation','interview','preparation')),
+  source_url text NOT NULL DEFAULT '' CHECK (length(source_url) <= 2000),
+  source_context text NOT NULL DEFAULT '' CHECK (length(source_context) <= 300),
+  source_date date,
+  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (source_date IS NULL OR source_date BETWEEN '1900-01-01' AND '2100-12-31')
+);
+CREATE INDEX ai_materials_company ON ai_materials (company_id, created_at DESC, id DESC);
