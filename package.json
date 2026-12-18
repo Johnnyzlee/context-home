@@ -14,6 +14,7 @@
     "test:routes": "node scripts/check-routes.mjs",
     "demo:zh": "node scripts/demo.mjs --zh",
     "demo": "node scripts/demo.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
     "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
@@ -41,6 +42,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "ajv": "8.20.0",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.5.0",
     "pg": "^8.23.0",

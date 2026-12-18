@@ -1,10 +1,12 @@
 # <img src="docs/images/home.svg" width="30" alt=""> Context Home
 
-**English** · [简体中文](README.zh-CN.md)　 / 　[Tour](docs/tour.md) · [Try the demo](#try-the-demo) · [Deploy](#deploy-your-own) · [Connect an assistant](#connect-an-assistant) · [Explore the workspace](#inside-the-workspace)
+**[▶ Try the live demo](https://johnnyzlee.github.io/context-home/?lang=en)**　No installation or sign-in. Changes stay in this tab and reset on refresh.
+
+**English** · [简体中文](README.zh-CN.md)　 / 　[Tour](docs/tour.md) · [Run locally](#try-the-demo) · [Deploy](#deploy-your-own) · [Connect an assistant](#connect-an-assistant) · [Explore the workspace](#inside-the-workspace)
 
 Context Home is a private website for your calendar, project history and files. You host it yourself and choose what each AI assistant can read or change. When you switch assistants, your records stay in place.
 
-In the [local demo](#try-the-demo), Muse suggests setting aside time to review a credit card bill before it’s due. Once you approve the event, Hermes can see it when planning a trip. Muse can’t read your calendar, and Hermes can’t see the bill.
+In the demo, Muse suggests setting aside time to review a credit card bill before it’s due. Once you approve the event, Hermes can see it when planning a trip. Muse can’t read your calendar, and Hermes can’t see the bill.
 
 ![Overview shows two weeks of plans, a change of meeting place and a proposal from Muse.](docs/images/overview.png)
 
@@ -28,7 +30,13 @@ Only Grok Bot has access to your applications. Harbor Radio has asked for two fi
 
 ## Try the demo
 
-Install Git and Node.js 24. The demo uses fictional data and needs no account, hosted database or model key.
+In the [browser demo](https://johnnyzlee.github.io/context-home/?lang=en), choose **Review proposal → Approve change → View as Hermes**. The new event is highlighted. Switch to Muse to compare what each assistant can read.
+
+The [browser version](demo/README.md) uses fictional records and simulated assistants. Use **Reset** to start over. Please keep personal information out of the demo.
+
+### Run locally with the API
+
+Install Git and Node.js 24 to test the full app with its local API and an in-memory database. No account, hosted database or model key is required.
 
 ~~~sh
 git clone https://github.com/Johnnyzlee/context-home.git

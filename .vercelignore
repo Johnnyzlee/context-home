@@ -4,6 +4,7 @@
 **/*.dump
 **/*.backup
 docs
+demo
 deploy
 database
 scripts

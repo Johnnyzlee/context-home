@@ -1,10 +1,12 @@
 # <img src="docs/images/home.svg" width="30" alt=""> Context Home
 
+**[▶ 在线体验](https://johnnyzlee.github.io/context-home/?lang=zh-CN)**　无需安装或登录。操作仅在当前标签页生效，刷新即可重置。
+
 [English](README.md) · **简体中文**　 / 　[图文导览](docs/tour.zh-CN.md) · [本地体验](#本地体验) · [部署](#部署到云端) · [接入助手](#接入自己的助手) · [功能一览](#功能一览)
 
 Context Home 是一个可自行部署的私人网站，用于管理日程、项目进展和常用资料。你可以为每个 AI 助手单独设置读写权限，更换助手时无需迁移记录。
 
-在[本地演示](#本地体验)中，Muse 建议在信用卡还款日前一天核对账单。你确认后，Hermes 在规划行程时便能看到这项安排。Muse 无需读取日历，Hermes 也看不到账单明细。
+在演示中，Muse 建议在信用卡还款日前一天核对账单。你确认后，Hermes 在规划行程时便能看到这项安排。Muse 无需读取日历，Hermes 也看不到账单明细。
 
 ![总览显示未来两周的日程、社区活动改换集合地点的原因，以及 Muse 提交的日程建议。](docs/images/overview.zh-CN.png)
 
@@ -26,9 +28,15 @@ Hermes 能查阅未来 14 天的日程，包括时间和地点。火车 09:10 �
 
 ![Hermes 可以直接新增日程。小豆、Muse 和 Grok Bot 的建议需要本人确认。](docs/images/agents.zh-CN.png)
 
+## 在线体验
+
+打开[在线演示](https://johnnyzlee.github.io/context-home/?lang=zh-CN)，依次选择 **查看建议 → 确认添加 → 预览 · Hermes**。新增日程会高亮显示。切换到 Muse，即可对比两位助手能读取的内容。
+
+在线版使用虚构数据，在浏览器中模拟助手操作。点击 **重置** 即可恢复初始状态。请勿录入真实个人信息。
+
 ## 本地体验
 
-安装 Git 和 Node.js 24。演示使用虚构数据，无需注册账号、配置外部数据库或申请模型密钥。
+如需测试完整应用和本地 API，可安装 Git 和 Node.js 24 后运行以下命令。演示使用内存数据库，无需注册账号、配置外部数据库或申请模型密钥。
 
 ~~~sh
 git clone https://github.com/Johnnyzlee/context-home.git

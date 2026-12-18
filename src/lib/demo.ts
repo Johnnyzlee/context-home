@@ -7,6 +7,7 @@ import { dateKeyInHongKong } from "@/lib/calendar";
 import { closedPolicy } from "@/lib/agents/policy";
 import { isDemo } from "@/lib/database-config";
 import { resolveDate } from "@/lib/radar-dates";
+import { plans, ideas, items } from "@/content/demo-seed";
 import { knowledgeFiles } from "@/content/files";
 import { sample } from "@/lib/demo-language";
 import { demoAgent, demoThread } from "@/lib/demo-links";
@@ -24,83 +25,6 @@ async function initialize() {
       );
       for (const file of files) await db.exec(await readFile(join(directory, file), "utf8"));
       await db.exec("INSERT INTO schedule_import(source_digest) VALUES (repeat('0',64))");
-      const plans = [
-        [
-          0,
-          "Weekly planning meeting",
-          "09:30",
-          "Room 2B",
-          "Agree on one priority and decide who will follow up.",
-          "Team",
-        ],
-        [
-          0,
-          "Pick up the field recorders",
-          "16:30",
-          "Tool library",
-          "Bring two spare batteries and the blue pouch.",
-          "Listening walk",
-        ],
-        [
-          1,
-          "Print twelve route cards",
-          "10:00",
-          "Print room",
-          "Large type. Mark the level entrance on the first page.",
-          "Listening walk",
-        ],
-        [
-          1,
-          "Team design review",
-          "15:00",
-          "Studio A",
-          "Discuss the draft budget after the guests leave. Finish by 15:45.",
-          "Team",
-        ],
-        [2, "Collect the birthday cake", "11:30", "Corner bakery", "Bring the reusable cake box.", "Family"],
-        [3, "Repair café", "14:00", "Workshop 4", "Bring the small radio with the loose dial.", "Community"],
-        [
-          5,
-          "Community listening walk",
-          "17:30",
-          "Glasshouse courtyard",
-          "Leave the last five minutes for sharing sounds.",
-          "Listening walk",
-        ],
-        [6, "Return the recording kit", "11:00", "Tool library", "Check both memory cards first.", "Errands"],
-        [
-          8,
-          "Train to Harbor Bay",
-          "09:10",
-          "Central Station · North entrance",
-          "Seats together in the quiet coach. Pack a power adapter.",
-          "Travel",
-        ],
-        [
-          8,
-          "Check in at the guesthouse",
-          "15:00",
-          "Harbor Bay",
-          "Leave bags at the desk if we arrive early.",
-          "Travel",
-        ],
-        [
-          10,
-          "Train home",
-          "18:40",
-          "Harbor Bay Station",
-          "Pick up bags before heading to the station.",
-          "Travel",
-        ],
-        [
-          12,
-          "Edit the neighborhood sound map",
-          "19:00",
-          "Studio B",
-          "Use only clips cleared for sharing.",
-          "Field notes",
-        ],
-      ] as const;
       for (const [offset, title, time, location, note, tag] of plans) {
         await db.query(
           `INSERT INTO schedule_entries(id,kind,title,event_date,time_text,location,note,tags,custom_tags)
@@ -117,48 +41,6 @@ async function initialize() {
         );
       }
 
-      const ideas = [
-        [
-          "Neighborhood sound map",
-          "Open call",
-          "Community radio",
-          "One minute of local sound. A listening walk could be a way to collect it together.",
-          4,
-          "Drop-in session",
-        ],
-        [
-          "Borrow a contact microphone",
-          "Workshop",
-          "Tool library",
-          "Try recording the vibration of a bench or a bicycle wheel.",
-          9,
-          "Loan window opens",
-        ],
-        [
-          "Weekend pottery class",
-          "Workshop",
-          "Clay studio",
-          "Registration often fills up. Check whether beginners can borrow tools before booking.",
-          2,
-          "Registration opens",
-        ],
-        [
-          "Outdoor film night",
-          "Community",
-          "Library garden",
-          "Check the weather first. No ticket needed.",
-          6,
-          "Doors open",
-        ],
-        [
-          "Dawn chorus at the reed beds",
-          "Someday",
-          "South marsh",
-          "Wait for a quiet morning. Check the path before inviting a group.",
-          null,
-          "",
-        ],
-      ] as const;
       for (const [title, category, location, notes, offset, label] of ideas) {
         const dates =
           offset === null
@@ -309,57 +191,6 @@ async function initialize() {
            SELECT gen_random_uuid(),id,$2,$3,48,'USD' FROM card`,
         [sample("Everyday card"), day(0).slice(0, 7), day(10)],
       );
-      const items = [
-        [
-          "Portable projector",
-          "Film night",
-          "Beam P2 · v2",
-          "Living room shelf",
-          "HDMI in · 1080p · 3.5 mm out",
-          "Tested with the laptop and the mini speaker.",
-        ],
-        [
-          "Mini speaker",
-          "Film night",
-          "Echo S1",
-          "Desk drawer",
-          "3.5 mm in · AUX cable included",
-          "Use the wired input to keep dialogue in sync.",
-        ],
-        [
-          "Laptop",
-          "Film night",
-          "Notebook N14",
-          "Desk",
-          "HDMI out · HDMI cable in sleeve",
-          "Use the projector as a second screen.",
-        ],
-        [
-          "Stereo microphone",
-          "Recording kit",
-          "Stereo XY",
-          "Blue pouch",
-          "",
-          "Pack the windscreen for outdoor stops.",
-        ],
-        ["Rechargeable batteries", "Recording kit", "AA · 4 pack", "Desk drawer", "", "Two charged pairs."],
-        [
-          "Travel adapter",
-          "Travel",
-          "Universal · Dual USB-C",
-          "Front pocket of the blue suitcase",
-          "",
-          "Pack it with the charger.",
-        ],
-        [
-          "Spare bike lights",
-          "Cycling",
-          "Front and rear set",
-          "Hall cupboard",
-          "",
-          "Charge before a night ride.",
-        ],
-      ];
       for (const item of items) {
         await db.query(
           `INSERT INTO inventory_items(id,name,category,model,location,specifications,notes)
