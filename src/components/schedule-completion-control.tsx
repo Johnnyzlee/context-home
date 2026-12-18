@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/server";
 import { CircleCheck, RotateCcw, Pencil } from "lucide-react";
 import { toggleCompletion } from "@/app/(knowledge)/schedule/actions";
 import { ScheduleForm, ScheduleMenu } from "@/components/schedule-form";
@@ -16,6 +17,7 @@ export function ScheduleActions({
   available: boolean;
   past?: boolean;
 }) {
+  const tr = useTranslations();
   const key = (
     <>
       <input type="hidden" name="id" value={entry.id} />
@@ -38,12 +40,12 @@ export function ScheduleActions({
             {completed ? (
               <>
                 <RotateCcw />
-                Undo completion
+                {tr("Undo completion")}
               </>
             ) : (
               <>
                 <CircleCheck />
-                Mark completed
+                {tr("Mark completed")}
               </>
             )}
           </button>
@@ -51,7 +53,7 @@ export function ScheduleActions({
       )}
       <a className="schedule-completion-button" href={"/schedule/" + entry.id + "/edit"}>
         <Pencil size={13} />
-        Edit
+        {tr("Edit")}
       </a>
       <ScheduleMenu
         id={entry.id}
@@ -69,8 +71,9 @@ export function ScheduleActions({
             {key}
             {title}
             <p>
-              This permanently removes{" "}
-              {entry.kind === "recurring" ? "the entire weekly pattern" : "this entry"}, its notes and links.
+              {tr("This permanently removes")}{" "}
+              {entry.kind === "recurring" ? tr("the entire weekly pattern") : tr("this entry")}
+              {tr(", its notes and links.")}
             </p>
           </ScheduleForm>
         }

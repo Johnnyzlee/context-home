@@ -1,3 +1,4 @@
+import { languageCookie } from "@/lib/i18n/messages";
 import { isDemo } from "@/lib/database-config";
 import { NextResponse } from "next/server";
 
@@ -39,5 +40,9 @@ export async function GET(request: Request) {
   const response = NextResponse.redirect(new URL("/", loopbackOrigin), 303);
   response.cookies.set(createSessionCookie("local-owner"));
 
+  const language = new URL(request.url).searchParams.get("lang");
+  if (language === "en" || language === "zh-CN") {
+    response.cookies.set(languageCookie, language, { path: "/", maxAge: 31536000, sameSite: "lax" });
+  }
   return noStore(response);
 }

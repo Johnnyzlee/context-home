@@ -12,6 +12,7 @@
     "test:planning": "node --test scripts/tests/career-progress.test.mjs scripts/tests/planning-language.test.mjs scripts/tests/schedule.test.mjs",
     "test:core": "node --test --test-concurrency=3 scripts/tests/*.test.mjs scripts/ops/*.test.mjs",
     "test:routes": "node scripts/check-routes.mjs",
+    "demo:zh": "node scripts/demo.mjs --zh",
     "demo": "node scripts/demo.mjs",
     "db:migrate": "node scripts/migrate.mjs"
   },

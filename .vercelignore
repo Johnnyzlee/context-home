@@ -1,0 +1,12 @@
+**/.env*
+**/*.key
+**/*.pem
+**/*.dump
+**/*.backup
+docs
+deploy
+database
+scripts
+Dockerfile
+README*
+.git

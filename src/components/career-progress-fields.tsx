@@ -1,15 +1,20 @@
+import { useTranslations } from "@/lib/i18n/server";
 import { newestUpdatesFirst } from "@/lib/career-timeline";
 import { planningLanguage } from "@/lib/planning-language";
 
-function timelineRow(item: { date: string; description: string }, index: number) {
+function timelineRow(
+  item: { date: string; description: string },
+  index: number,
+  tr: (key: string) => string,
+) {
   return (
     <div className="planning-row" data-row key={index}>
       <label className="diary-field">
-        Date
+        {tr("Date")}
         <input type="date" name="date" defaultValue={item.date} />
       </label>
       <label className="diary-field">
-        Update
+        {tr("Update")}
         <textarea
           name="description"
           rows={3}
@@ -19,7 +24,7 @@ function timelineRow(item: { date: string; description: string }, index: number)
         />
       </label>
       <button type="button" className="text-link" data-row-action="remove">
-        Remove update
+        {tr("Remove update")}
       </button>
     </div>
   );
@@ -34,10 +39,11 @@ export function CareerProgressFields({
     history: readonly { date: string; description: string }[];
   };
 }) {
+  const tr = useTranslations();
   return (
     <>
       <label className="diary-field">
-        Current status
+        {tr("Current status")}
         <textarea
           name="currentStatus"
           rows={3}
@@ -47,7 +53,7 @@ export function CareerProgressFields({
         />
       </label>
       <label className="diary-field">
-        Next step (optional)
+        {tr("Next step (optional)")}
         <textarea
           name="nextStep"
           rows={3}
@@ -57,7 +63,7 @@ export function CareerProgressFields({
         />
       </label>
       <label className="diary-field">
-        Application notes (optional)
+        {tr("Application notes (optional)")}
         <textarea
           name="applicationNotes"
           rows={3}
@@ -67,15 +73,15 @@ export function CareerProgressFields({
         />
       </label>
       <fieldset className="planning-rows" data-rows>
-        <legend>Timeline</legend>
-        <p className="diary-field-help">Enter a date and description for each update.</p>
+        <legend>{tr("Timeline")}</legend>
+        <p className="diary-field-help">{tr("Enter a date and description for each update.")}</p>
         <fieldset hidden disabled data-blank>
-          {timelineRow({ date: "", description: "" }, -1)}
+          {timelineRow({ date: "", description: "" }, -1, tr)}
         </fieldset>
         <button type="button" className="diary-button diary-button-secondary" data-row-action="add">
-          Add update
+          {tr("Add update")}
         </button>
-        {newestUpdatesFirst(progress.history).map(timelineRow)}
+        {newestUpdatesFirst(progress.history).map((item, index) => timelineRow(item, index, tr))}
       </fieldset>
     </>
   );

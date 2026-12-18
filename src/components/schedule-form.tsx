@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import {
   useEffect,
@@ -27,6 +28,7 @@ export function ScheduleForm({
   mode: Mode;
   cancel?: ReactNode;
 }) {
+  const tr = useTranslations();
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -79,7 +81,7 @@ export function ScheduleForm({
     if (form.hasAttribute("aria-busy")) return;
     const button = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("name");
     const { data, unlock } = beginSubmission(form);
-    setBusy(button === "preview" ? "Preparing…" : mode === "delete" ? "Deleting…" : "Saving…");
+    setBusy(button === "preview" ? tr("Preparing…") : mode === "delete" ? tr("Deleting…") : tr("Saving…"));
     setError(undefined);
     if (button === "another") data.set("another", "yes");
     if (mode === "delete") data.set("confirm_delete", "yes");
@@ -92,7 +94,7 @@ export function ScheduleForm({
       } else {
         const result = await submitSchedule(data);
         if (result.location) {
-          setBusy("Saved. Opening…");
+          setBusy(tr("Saved. Opening…"));
           dirty.current = false;
           if (result.location.startsWith("/schedule#") && location.pathname === "/schedule") {
             history.replaceState(history.state, "", result.location);
@@ -113,16 +115,16 @@ export function ScheduleForm({
       <input type="hidden" name="operation" value={mode} />
       {editor && (
         <button type="submit" hidden disabled={!ready || !!busy}>
-          Save
+          {tr("Save")}
         </button>
       )}
       {children}
       {error && (
         <div role="alert" className="schedule-error" ref={failure} tabIndex={-1}>
-          {scheduleErrors[error]}
+          {tr(scheduleErrors[error])}
           {error === "duplicate" && (
             <button className="diary-button diary-button-secondary" name="allowDuplicate" type="submit">
-              Save anyway
+              {tr("Save anyway")}
             </button>
           )}
         </div>
@@ -136,7 +138,7 @@ export function ScheduleForm({
             disabled={!!busy}
             onClick={(e) => e.currentTarget.closest("dialog")?.close()}
           >
-            Cancel
+            {tr("Cancel")}
           </button>
         )}
         {editor && (
@@ -146,7 +148,7 @@ export function ScheduleForm({
             disabled={!ready || !!busy}
             name="preview"
           >
-            <Eye size={15} /> Preview card
+            <Eye size={15} /> {tr("Preview card")}
           </button>
         )}
         {mode === "create" && (
@@ -156,7 +158,7 @@ export function ScheduleForm({
             type="submit"
             name="another"
           >
-            <Plus size={15} /> Save and add another
+            <Plus size={15} /> {tr("Save and add another")}
           </button>
         )}
         <button
@@ -167,24 +169,24 @@ export function ScheduleForm({
         >
           {busy ||
             {
-              edit: "Save changes",
-              create: "Save schedule",
-              delete: "Delete permanently",
-              date: "Save date",
+              edit: tr("Save changes"),
+              create: tr("Save schedule"),
+              delete: tr("Delete permanently"),
+              date: tr("Save date"),
             }[mode]}
         </button>
       </div>
-      <noscript>Enable JavaScript to use this editor.</noscript>
+      <noscript>{tr("Enable JavaScript to use this editor.")}</noscript>
       {editor && (
         <dialog
           ref={preview}
           className="schedule-dialog schedule-preview"
-          aria-label="Card preview"
+          aria-label={tr("Card preview")}
           onClose={() => setCard(null)}
         >
           <header>
-            <h2>Card preview</h2>
-            <button type="button" aria-label="Close preview" onClick={() => preview.current?.close()}>
+            <h2>{tr("Card preview")}</h2>
+            <button type="button" aria-label={tr("Close preview")} onClick={() => preview.current?.close()}>
               <X size={18} />
             </button>
           </header>
@@ -196,6 +198,7 @@ export function ScheduleForm({
 }
 
 export function ScheduleMenu({ id, date, remove }: { id: string; date?: ReactNode; remove: ReactNode }) {
+  const tr = useTranslations();
   const ref = useRef<HTMLDetailsElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [panel, setPanel] = useState<"date" | "delete">();
@@ -242,7 +245,7 @@ export function ScheduleMenu({ id, date, remove }: { id: string; date?: ReactNod
           }
         }}
       >
-        <summary className="schedule-completion-button" aria-label="More schedule actions">
+        <summary className="schedule-completion-button" aria-label={tr("More schedule actions")}>
           <MoreHorizontal size={16} />
         </summary>
         <div>
@@ -254,11 +257,11 @@ export function ScheduleMenu({ id, date, remove }: { id: string; date?: ReactNod
                 setPanel("date");
               }}
             >
-              <CalendarDays /> Edit date
+              <CalendarDays /> {tr("Edit date")}
             </button>
           )}
           <a href={"/schedule/new?copy=" + id}>
-            <Copy /> Duplicate
+            <Copy /> {tr("Duplicate")}
           </a>
           <button
             type="button"
@@ -268,7 +271,7 @@ export function ScheduleMenu({ id, date, remove }: { id: string; date?: ReactNod
               setPanel("delete");
             }}
           >
-            <Trash2 /> Delete
+            <Trash2 /> {tr("Delete")}
           </button>
         </div>
       </details>
@@ -282,8 +285,8 @@ export function ScheduleMenu({ id, date, remove }: { id: string; date?: ReactNod
         }}
       >
         <header>
-          <h2 id={label}>{panel === "date" ? "Edit date" : "Delete this schedule?"}</h2>
-          <button type="button" aria-label="Close dialog" onClick={() => dialog.current?.close()}>
+          <h2 id={label}>{panel === "date" ? tr("Edit date") : tr("Delete this schedule?")}</h2>
+          <button type="button" aria-label={tr("Close dialog")} onClick={() => dialog.current?.close()}>
             <X size={18} />
           </button>
         </header>
@@ -306,12 +309,13 @@ export function DateChoice({
   end: ReactNode;
   estimate: ReactNode;
 }) {
+  const tr = useTranslations();
   const [waiting, setWaiting] = useState(pending);
   const [span, setSpan] = useState(range);
   return (
     <div className="schedule-timing">
       <fieldset className="schedule-switch">
-        <legend>Date</legend>
+        <legend>{tr("Date")}</legend>
         <label>
           <input
             type="radio"
@@ -320,7 +324,7 @@ export function DateChoice({
             checked={!waiting}
             onChange={() => setWaiting(false)}
           />
-          Confirmed date
+          {tr("Confirmed date")}
         </label>
         <label>
           <input
@@ -330,7 +334,7 @@ export function DateChoice({
             checked={waiting}
             onChange={() => setWaiting(true)}
           />
-          Pending date
+          {tr("Pending date")}
         </label>
       </fieldset>
       <fieldset disabled={waiting} hidden={waiting} className="schedule-pair">
@@ -347,7 +351,7 @@ export function DateChoice({
             e.currentTarget.dispatchEvent(new Event("input", { bubbles: true }));
           }}
         >
-          {span ? "Remove end date" : "+ Add end date"}
+          {span ? tr("Remove end date") : tr("+ Add end date")}
         </button>
       </fieldset>
       <div hidden={!waiting}>{estimate}</div>

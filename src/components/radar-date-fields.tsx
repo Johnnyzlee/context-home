@@ -1,3 +1,6 @@
+"use client";
+import { useTranslations } from "@/lib/i18n/client";
+
 import type { RadarDate } from "@/lib/radar-dates";
 import { radarLimits } from "@/lib/radar-format";
 
@@ -12,43 +15,44 @@ export function RadarDateFields({
   date?: RadarDate;
   selected?: boolean;
 }) {
+  const tr = useTranslations();
   const extended = date && (date.time || date.endTime || date.endDate || date.zone !== "Asia/Hong_Kong");
   return (
     <>
       <input type="hidden" name="dateId" value={id} />
       <div className="radar-date-main">
         <label className="diary-field">
-          Date
+          {tr("Date")}
           <input name={id + ".date"} type="date" required max="9999-12-31" defaultValue={date?.date} />
         </label>
         <label className="diary-field">
-          Label
+          {tr("Label")}
           <input
             name={id + ".label"}
             maxLength={radarLimits.label}
             defaultValue={date?.label}
-            placeholder="Submission deadline, presale…"
+            placeholder={tr("Submission deadline, presale…")}
             dir="auto"
           />
         </label>
       </div>
       <details className="radar-date-extra" open={!!extended}>
-        <summary>Time, end date &amp; time zone</summary>
+        <summary>{tr("Time, end date & time zone")}</summary>
         <div className="radar-time-grid">
           <label className="diary-field">
-            Start time
+            {tr("Start time")}
             <input name={id + ".time"} type="time" defaultValue={date?.time} />
           </label>
           <label className="diary-field">
-            End date
+            {tr("End date")}
             <input name={id + ".endDate"} type="date" max="9999-12-31" defaultValue={date?.endDate} />
           </label>
           <label className="diary-field">
-            End time
+            {tr("End time")}
             <input name={id + ".endTime"} type="time" defaultValue={date?.endTime} />
           </label>
           <label className="diary-field">
-            Time zone
+            {tr("Time zone")}
             <input
               name={id + ".zone"}
               list="radar-zones"
@@ -59,12 +63,14 @@ export function RadarDateFields({
           </label>
         </div>
         <p className="schedule-hint">
-          For a precise deadline, fill in End time only. Without an end time, the final day is included. AoE
-          uses UTC−12.
+          {tr(
+            "For a precise deadline, fill in End time only. Without an end time, the final day is included. AoE uses UTC−12.",
+          )}
         </p>
       </details>
       <label className="radar-radio">
-        <input type="radio" name="expiration" value={id} defaultChecked={selected} /> Expire after this date
+        <input type="radio" name="expiration" value={id} defaultChecked={selected} />{" "}
+        {tr("Expire after this date")}
       </label>
     </>
   );

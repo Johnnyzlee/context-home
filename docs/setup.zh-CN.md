@@ -1,65 +1,131 @@
-# 运行 Context Home
+# 搭建自己的 Context Home
 
-[English](setup.md) · **简体中文**　/　[项目首页](../README.zh-CN.md) · [产品导览](tour.zh-CN.md) · [接入助手](agent-api.zh-CN.md)
+[English](setup.md) · **简体中文**　 / 　[首页](../README.zh-CN.md) · [Vercel](#vercel) · [Cloudflare](#cloudflare) · [复制部署提示词](#交给编程助手)
 
-第一次体验，建议直接用[本地演示](../README.zh-CN.md#本地体验)。Context Home 面向单一主人。公开仓库里只有虚构样例，实际使用时请把代码、内容和数据库都放在私有环境里。
+只想逛逛？用[本地演示](../README.zh-CN.md#本地体验)就够了。要长期保存记录，让手机、电脑和云端助手都能访问，先准备一个独立数据库，再选一个平台部署。
+
+## 交给编程助手
+
+在 Codex 桌面端或 Claude Code 打开一个新文件夹。把下面这段话复制进去，保留你选的平台。
+
+> 请帮我把 https://github.com/Johnnyzlee/context-home 部署到 Vercel 或 Cloudflare Containers。先确认我选的平台、账号、项目名和费用。克隆到新目录，阅读 AGENTS.md 和 docs/setup.zh-CN.md，检查依赖，运行本地验证。使用新的空 Neon 数据库，分开设置迁移角色和网站运行角色。在创建付费资源、执行迁移或首次对外发布前，把目标和预计费用告诉我，等我确认。需要登录或填写密钥时，让我在官方页面或本机安全输入，不要在对话、命令历史、文件输出或日志里显示密钥。不要把个人资料、环境文件或密钥提交到 Git。不要开启演示登录。按选定平台的指南部署，验证登录保护、未授权 API、切换语言和重启后数据是否保留。最后给我访问地址、验证结果和停止服务的步骤。遇到无法完成的操作，请说明原因。
+
+助手能做多少取决于你的本机权限、账号和可用工具。请自己核对新数据库的名字和部署目标。只需要提供平台选择、项目名和可选的域名，不需要把密码或数据库连接串贴进对话。
 
 ## 本地演示
 
-在全新下载的项目目录里，使用 Node.js 24 依次运行 `npm ci` 和 `npm run demo`。等终端打印 **Open Context Home**，再打开后面的地址。演示只监听本机回环地址上的随机端口。快捷入口会创建一个带签名的主人会话，有效期最长 12 小时。
+安装 Git 和 Node.js 24 后，在这个项目的根目录运行。
 
-每次启动都会生成临时凭据，清空运行时的数据库连接地址，在内存中的 PGlite 上执行迁移。[四个示例客户端](../scripts/demo-agents.mjs)通过 Agent API 读取各自获准的记录，其中三个提交了待审批提议。演示不运行模型。重启会重置演示数据、助手密钥和审批结果，浏览器偏好与开发缓存可能保留。
+~~~sh
+npm ci
+npm run demo:zh
+~~~
 
-任何能访问演示端口的人都能进入工作区。请勿填写个人资料、向外暴露端口，或在已有私人笔记、文件目录和职业记录的项目中启动演示。不要将演示标志写入环境文件或部署配置。常规开发和生产环境均不提供此快捷入口。
+打开终端中 **Open Context Home** 的链接。英文样例使用 `npm run demo`。右上角和设置页都能切换语言。浏览器会记住你的选择，已经写入的内容保持原文。
 
-## 搭建持久化的私人工作区
+每次启动都使用随机本机端口、临时登录信息和内存数据库。四个[示例脚本](../scripts/demo-agents.mjs)调用本地 API。Hermes 直接新增三条日程，另外三个助手各提交一条建议。演示不运行模型。按 `Ctrl+C` 停止，临时数据和上传的文件随进程一起清除。
 
-持久化版本使用 Neon Postgres。本地测试在内存里验证数据库结构和访问规则，不会创建或验证任何托管实例。
+演示入口可以直接登录，有效期最长 12 小时。请只使用虚构数据，不要转发端口、公开演示地址，或在含有私人资料的目录里启动演示。部署时不要设置任何演示变量。
 
-1. 准备私有的代码副本，运行 `npm ci` 安装完整依赖。创建专用的空 Neon 数据库，分开设置迁移角色和运行角色。
-2. **仅对迁移进程**通过密钥管理工具注入 `MIGRATION_DATABASE_URL`、`HOME_DB_ENDPOINT` 和 `HOME_DB_NAME`。第一个变量使用数据库结构所有者的 Neon Postgres 直连地址，不显式指定端口，查询参数只包含 `sslmode=require` 或 `sslmode=verify-full`。端点名取直连主机名的第一段。执行前核对目标数据库。
-3. 运行 `npm run db:migrate`。命令不加载环境文件。它会在事务中按顺序执行迁移、记录校验值，并初始化空日程。如果已有数据表却缺少预期的迁移记录，脚本会拒绝继续。不要把迁移角色交给网站进程。后续迁移前请做好备份。
-4. 授权运行角色访问应用所需的数据库结构、表和序列。下例适用于使用默认 schema 的空白专用数据库。请替换示例角色名，以 schema 所有者身份执行。以后增加表时要重新核对权限。
+## 先准备数据库
 
-   ```sql
-   GRANT USAGE ON SCHEMA public TO context_home_runtime;
-   GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO context_home_runtime;
-   GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO context_home_runtime;
-   REVOKE ALL ON TABLE context_home_migrations FROM context_home_runtime;
-   REVOKE INSERT, UPDATE, DELETE ON TABLE schedule_import FROM context_home_runtime;
-   ```
+两种部署都需要 Git、Node.js 24、npm、PostgreSQL 命令行工具 [psql](https://www.postgresql.org/docs/current/app-psql.html) 和一个 [Neon](https://neon.com/docs/get-started/signing-up) 账号。下面的命令在项目根目录执行。建议使用新的私有副本。安装依赖后，先按[本地检查](#本地检查)验证项目。
 
-5. 在本地开发用的私有 `.env.local` 或服务器的密钥配置中设置下列变量。开发时运行 `npm run dev`，打开终端给出的本机地址，用主人密码登录。
+1. **新建空数据库。** 在 Neon 项目中选择数据库和分支。打开 **Connect**，关闭连接池，使用直连地址。记下数据库名和主机名第一段。例如，`ep-example.region.aws.neon.tech` 的第一段是 `ep-example`。[Neon 连接说明](https://neon.com/docs/connect/connect-from-any-app)
+2. **创建网站运行角色。** 用数据库所有者登录 SQL 编辑器，创建普通登录角色 `context_home_runtime`。在本机用 `psql` 以数据库所有者身份连接刚创建的数据库，用 `\password context_home_runtime` 交互设置随机密码。不要把管理员凭据交给网站。[Neon 角色说明](https://neon.com/docs/manage/roles)
 
-| 运行时变量 | 填写内容 |
+~~~sql
+CREATE ROLE context_home_runtime LOGIN;
+~~~
+
+3. **初始化表。** 只在迁移进程中通过密钥管理工具提供 `MIGRATION_DATABASE_URL`、`HOME_DB_ENDPOINT` 和 `HOME_DB_NAME`。第一个变量是数据库所有者的直连地址，不含显式端口，查询参数只保留 `sslmode=require` 或 `sslmode=verify-full`。后两个变量分别是主机名第一段和数据库名。核对目标后执行以下命令。它只读进程环境，不会加载 `.env` 文件。
+
+~~~sh
+npm run db:migrate
+~~~
+
+4. **授予网站读写权限。** 在同一个新数据库里，用数据库所有者运行下列 SQL。例子使用默认的 `public` 架构。以后的迁移也要先备份，新增表后重新检查授权。
+
+~~~sql
+GRANT USAGE ON SCHEMA public TO context_home_runtime;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO context_home_runtime;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO context_home_runtime;
+REVOKE ALL ON TABLE context_home_migrations FROM context_home_runtime;
+REVOKE INSERT, UPDATE, DELETE ON TABLE schedule_import FROM context_home_runtime;
+~~~
+
+## 网站配置
+
+| 变量 | 填写内容 |
 | --- | --- |
-| `OWNER_PASSWORD` | 独立生成的随机密码，长度为 16 到 256 个字符。 |
-| `SESSION_SECRET` | 独立生成的随机签名密钥，长度至少为 32 个字符。 |
-| `SITE_ENVIRONMENT` | 本地使用 `development`。托管模式有 `preview` 和 `production`，生产模式要求对应的 Vercel 生产环境。 |
-| `DATABASE_URL` | 运行角色的 Neon Postgres 连接地址，包含密码和数据库名。 |
+| `OWNER_PASSWORD` | 网站登录密码。建议独立生成一个 24 到 64 位的随机密码。 |
+| `SESSION_SECRET` | 另行生成的随机签名密钥，至少 32 个字符。 |
+| `DATABASE_URL` | 使用运行角色和密码的 Neon 直连地址，包含数据库名并启用 TLS。 |
+| `HOME_DB_ENDPOINT` | 与迁移时相同的主机名第一段。 |
+| `HOME_DB_NAME` | 数据库名。 |
+| `HOME_DB_ROLE` | 运行角色名，示例中为 `context_home_runtime`。 |
+| `SITE_ENVIRONMENT` | 生产环境填写 `production`。 |
 | `HOME_DB_ENV` | 与 `SITE_ENVIRONMENT` 一致。 |
-| `HOME_DB_ENDPOINT` | 直连主机名的第一段，去掉连接池后缀。 |
-| `HOME_DB_NAME` | 完整数据库名。 |
-| `HOME_DB_ROLE` | 运行角色的准确用户名。 |
 
-[连接检查](../src/lib/database-config.ts)会拒绝配置不匹配的连接。每个环境都应使用独立的数据库、凭据和签名密钥。不要把开发服务器暴露到公网。生产构建为浏览器会话设置安全 Cookie，需要 HTTPS。对外开放前请另行配置边界访问控制和登录限流。内置的失败延迟只能提供有限保护。
+[网站会检查连接目标](../src/lib/database-config.ts)。测试、预览、生产请分别使用独立数据库和密钥。若只在本机运行网站，数据仍保存在 Neon。将上述八项填入私有的 `.env.local`，把最后两项设成 `development`，运行 `npm run dev`，仅在本机访问。
 
-## 内容与会话边界
+## Vercel
 
-- 主人通过浏览器登录。密码会话有效期为 400 天，满 24 小时后再次访问符合条件的页面会续期。退出只清除当前浏览器的 Cookie。轮换签名密钥可以让现存的浏览器会话失效。助手密钥需要单独撤销。
-- [Notes](../src/content/notes.ts) 使用可信的 MDX 内容。[Files](../src/content/files.ts) 只列出文件元数据。[Career](../src/content/career.ts) 的部分内容也可以在源码中维护。能够读取仓库的人可以直接查看这些文件。切勿向公开仓库提交私人内容，或把私人文件放进公开静态目录。
-- 本地演示记录来自 [demo.ts](../src/lib/demo.ts) 以及仅在演示环境生效的职业活动和文件目录样例。常规数据库不含这些记录。Notes 中的示例指南随源码提供。
-- 日程和访问报告按香港日期统计。Radar 还保留每个时间节点自己的时区。日程、账目和提醒不会主动联系外部服务或发送通知。
-- 分享数据前请阅读[助手权限与限制](agent-api.zh-CN.md)。这是一个尚未接受独立安全审计的个人项目。
+准备 Vercel 账号。无需 Docker 或自有域名。以下命令会通过 `npx` 启动 Vercel CLI。
 
-## 验证
+~~~sh
+npx vercel@latest login
+npx vercel@latest link
+~~~
 
-在全新安装依赖的项目目录中依次运行以下命令。无需托管数据库或线上凭据。
+1. [关联项目](https://vercel.com/docs/cli/link)时选择自己的团队和新项目，根目录为当前目录，框架选 Next.js，Node.js 选 24.x。确认目标没有关联其他站点。
+2. 在项目的 **Settings → Environment Variables** 里为 **Production** 填写上表八项。启用[系统环境变量](https://vercel.com/docs/environment-variables/system-environment-variables)，让平台提供 `VERCEL_ENV=production`。不要把生产密钥开放给预览部署。
+3. 确认访问保护和登录限流后，执行[生产部署](https://vercel.com/docs/cli/deploy)。第一次部署就可能对外开放。
 
-```sh
+~~~sh
+npx vercel@latest deploy --prod
+~~~
+
+打开 CLI 返回的 HTTPS 地址，按下方清单检查。更改环境变量后需要重新部署。停止使用时，先撤销助手密钥，再从 Vercel 控制台停用或移除对应项目。数据库由 Neon 单独管理。
+
+## Cloudflare
+
+准备 Cloudflare 账号、已启用的 [Workers 付费计划](https://developers.cloudflare.com/containers/platform/pricing/) 和运行中的 Docker。使用 [Cloudflare Containers](https://developers.cloudflare.com/containers/get-started/) 运行完整的 Node.js 网站。项目已提供 [Dockerfile](../Dockerfile)、[Worker](../deploy/cloudflare/worker.mjs) 和 [Wrangler 配置](../deploy/cloudflare/wrangler.json)。
+
+1. 安装项目自带的 Wrangler 版本，登录 Cloudflare。核对账号以及配置中的 `name`，改成一个未被占用的 Worker 名称。在控制台启用账号的 `workers.dev` 子域名。
+
+~~~sh
+npm ci --prefix deploy/cloudflare
+npm --prefix deploy/cloudflare run cf -- login
+npm --prefix deploy/cloudflare run cf -- whoami
+npm --prefix deploy/cloudflare run cf -- deploy --dry-run
+~~~
+
+2. 用密码管理器在项目目录外创建一个仅自己可读的临时 JSON 文件。填写上表**前六项**，变量名是 JSON 键，值都是字符串。Worker 自动设置最后两项，并且仅向容器传入网站配置。切勿放入迁移凭据。
+3. 确认费用、访问保护及登录限流。将下面的绝对路径替换成临时文件的路径，运行[部署命令](https://developers.cloudflare.com/workers/wrangler/commands/workers/)，完成后删除该临时文件。
+
+~~~sh
+npm --prefix deploy/cloudflare run cf -- deploy --secrets-file /absolute/private/path/runtime.json
+~~~
+
+打开 Wrangler 返回的 HTTPS 地址。容器空闲约十分钟后停止，下次访问可能需要等待启动。记录和文件都保存在 Neon。停用时撤销助手密钥，在 Cloudflare 控制台停用 Worker 并检查关联容器的计费状态。
+
+## 上线后检查
+
+- 用无痕窗口打开首页，应当跳到登录页。`/api/dev-login` 应返回 404。未携带密钥访问 `/api/v1/access` 应返回 401。前置访问控制也可能先拦截请求。
+- 登录后切换界面语言，新增一条虚构日程。刷新页面，重新登录，在重启或重新部署后确认它仍在，再删除测试记录。
+- 创建一个仅能读取今天日程的测试助手。预览权限、查看实际请求并撤销密钥。确认撤销后访问失败。云端助手还需要能通过你设置的前置访问控制。
+- 使用 HTTPS，限制登录尝试，避免缓存私人响应。现有登录失败延迟不能替代平台限流。此项目未经独立安全审计。
+- 网站登录有效期为 400 天，符合条件的访问每天最多续期一次。退出只清除当前浏览器的登录信息。更换 `SESSION_SECRET` 可让现有浏览器会话失效。助手密钥要单独撤销。
+- [文件](../src/lib/private-files.ts)支持 PDF、JPG、PNG 和 TXT，单份上限 3 MiB。内容保存在数据库中，未做端到端加密。请先评估数据库、备份和接收方的安全性。不要把证件或私人资料提交到仓库。[笔记](../src/content/notes.ts)和部分[求职活动](../src/content/career.ts)在源码中维护，仓库访问者可以看到。
+- 日程按香港时间显示。网站不会自动同步外部账户、发送提醒或执行付款。[查看助手权限](agent-api.zh-CN.md)。
+
+## 本地检查
+
+~~~sh
 npm run check
 npm run test:core
 npm run test:routes
-```
+~~~
 
-第一步检查代码规范、生成类型、运行 TypeScript 检查并构建生产版本。第二步验证应用行为，包括迁移、模拟助手请求、重复审批和会话边界。最后一步在回环地址启动已构建的服务器，用临时凭据检查路由，不连接数据库。
+依次检查代码和构建、内存数据库和权限、生产服务器路由。不需要真实密钥或云数据库。仓库的本地检查不包含向云平台发布。

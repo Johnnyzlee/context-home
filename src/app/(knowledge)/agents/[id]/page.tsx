@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/knowledge-ui";
@@ -27,6 +28,7 @@ const views = {
 };
 
 export default async function AgentPage({ params, searchParams }: PageProps<"/agents/[id]">) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { id } = await params;
   const query = await searchParams;
@@ -47,15 +49,15 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
   return (
     <div className="page-stack agents">
       <Link prefetch={false} className="agent-back" href="/agents">
-        ← All agents
+        {tr("← All agents")}
       </Link>
       <PageHeading
-        eyebrow="AGENT ACCESS"
+        eyebrow={tr("AGENT ACCESS")}
         title={agent.name}
-        description="Personal Workspace · API access"
+        description={tr("Personal Workspace · API access")}
         actions={<AgentStatus agent={agent} />}
       />
-      <nav className="agent-tabs" aria-label="Agent settings">
+      <nav className="agent-tabs" aria-label={tr("Agent settings")}>
         {Object.entries(views).map(([key, label]) => (
           <Link
             prefetch={false}
@@ -63,7 +65,7 @@ export default async function AgentPage({ params, searchParams }: PageProps<"/ag
             href={"?view=" + key}
             aria-current={key === view ? "page" : undefined}
           >
-            {label}
+            {tr(label)}
             {key === "approvals" && agent.pending > 0 ? " (" + agent.pending + ")" : ""}
           </Link>
         ))}

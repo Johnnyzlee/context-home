@@ -18,7 +18,7 @@ function readGuide(file) {
 
   function visit(node) {
     if (node.type === "link" || node.type === "definition") links.add(node.url);
-    if (node.type === "code") examples.push(node.value);
+    if (node.type === "code") examples.push(node.value.replaceAll("npm run demo:zh", "npm run demo"));
     if (node.type === "image") images.add(node.url);
     if (node.type === "html") {
       for (const [, src] of node.value.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) images.add(src);
@@ -33,7 +33,10 @@ function readGuide(file) {
     const target = resolve(root, dirname(file), decodeURIComponent(path));
     assert.ok(statSync(target, { throwIfNoEntry: false })?.isFile(), `${file} links to missing ${url}`);
   }
-  return { links, examples, images: [...images].map((url) => url.replace(".zh-CN.svg", ".svg")).sort() };
+  for (const url of images) {
+    if (url.endsWith(".png")) assert.equal(url.endsWith(".zh-CN.png"), file.endsWith(".zh-CN.md"), url);
+  }
+  return { links, examples, images: [...images].map((url) => url.replace(".zh-CN.", ".")).sort() };
 }
 
 for (const name of ["README", "docs/tour", "docs/agent-api", "docs/setup"]) {

@@ -1,4 +1,5 @@
 import "server-only";
+import { useTranslations } from "@/lib/i18n/server";
 import { ChevronRight } from "lucide-react";
 import { ApplicationText } from "@/components/application-text";
 import { PlanningText } from "@/components/planning-text";
@@ -8,6 +9,7 @@ import { newestUpdatesFirst } from "@/lib/career-timeline";
 type Cards = Awaited<ReturnType<typeof getApplicationCards>>["cards"];
 
 function CardList({ cards }: { cards: Cards }) {
+  const tr = useTranslations();
   return (
     <div className="career-record-list">
       {cards.map(({ opportunity, progress }) => (
@@ -21,23 +23,25 @@ function CardList({ cards }: { cards: Cards }) {
           </p>
           {opportunity.location && (
             <p className="career-opportunity-location">
-              Location: <PlanningText fallback={opportunity.language}>{opportunity.location}</PlanningText>
+              {tr("Location:")}{" "}
+              <PlanningText fallback={opportunity.language}>{opportunity.location}</PlanningText>
             </p>
           )}
           {progress?.currentStatus ? (
             <p>
-              Current Status:{" "}
+              {tr("Current Status:")}{" "}
               <PlanningText fallback={opportunity.language}>{progress?.currentStatus}</PlanningText>
             </p>
           ) : null}
           {progress?.nextStep && (
             <p>
-              Next step: <PlanningText fallback={opportunity.language}>{progress.nextStep}</PlanningText>
+              {tr("Next step:")}{" "}
+              <PlanningText fallback={opportunity.language}>{progress.nextStep}</PlanningText>
             </p>
           )}
           {progress?.notes && (
             <div className="career-application-notes">
-              <strong>Application notes</strong>
+              <strong>{tr("Application notes")}</strong>
               <p>
                 <ApplicationText fallback={opportunity.language}>{progress.notes}</ApplicationText>
               </p>
@@ -47,7 +51,7 @@ function CardList({ cards }: { cards: Cards }) {
             <details className="career-application-history">
               <summary>
                 <ChevronRight aria-hidden="true" />
-                Timeline
+                {tr("Timeline")}
               </summary>
               <ol>
                 {newestUpdatesFirst(progress.history).map((entry, index) => (
@@ -62,7 +66,7 @@ function CardList({ cards }: { cards: Cards }) {
             </details>
           ) : null}
           {opportunity.tags.length > 0 ? (
-            <ul className="career-record-tags" aria-label="Opportunity tags">
+            <ul className="career-record-tags" aria-label={tr("Opportunity tags")}>
               {opportunity.tags.map((tag) => (
                 <li key={tag}>
                   <PlanningText fallback={opportunity.language}>{tag}</PlanningText>
@@ -72,7 +76,7 @@ function CardList({ cards }: { cards: Cards }) {
           ) : null}
           <div className="quant-actions">
             <a className="text-link" href={`/career/applications/${opportunity.id}/edit`}>
-              Edit
+              {tr("Edit")}
             </a>
           </div>
         </article>
@@ -82,22 +86,23 @@ function CardList({ cards }: { cards: Cards }) {
 }
 
 export function PipelineCards({ cards }: { cards: Cards }) {
-  if (!cards.length) return <p>No applications are being tracked yet.</p>;
+  const tr = useTranslations();
+  if (!cards.length) return <p>{tr("No applications are being tracked yet.")}</p>;
   const active = cards.filter((card) => !card.passed);
   const passed = cards.filter((card) => card.passed);
   return (
     <div className="career-activity-groups">
       <section aria-labelledby="active-pipeline-heading">
         <div className="career-activity-group-heading">
-          <h3 id="active-pipeline-heading">Active</h3>
+          <h3 id="active-pipeline-heading">{tr("Active")}</h3>
           <span>{active.length}</span>
         </div>
-        {active.length ? <CardList cards={active} /> : <p>No active applications.</p>}
+        {active.length ? <CardList cards={active} /> : <p>{tr("No active applications.")}</p>}
       </section>
       {passed.length > 0 && (
         <details className="career-activity-history" id="career-passed">
           <summary>
-            <span>Passed</span>
+            <span>{tr("Passed")}</span>
             <span>{passed.length}</span>
           </summary>
           <CardList cards={passed} />

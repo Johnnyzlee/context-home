@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/server";
 import { ThreadContent } from "@/components/thread-markdown";
 import { threadExcerpt } from "@/lib/thread-markdown";
 import type { ScheduleCard, ScheduleItem, WeeklyEntry } from "@/lib/schedule-format";
@@ -29,8 +30,9 @@ type ScheduleEntryCardProps = {
   completionControl?: React.ReactNode;
 };
 
-function formatDatePart(date: string, options: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat("en-US", {
+function formatDatePart(locale: string, date: string, options: Intl.DateTimeFormatOptions) {
+  if (options.day === "2-digit" && !options.month) return date.slice(-2);
+  return new Intl.DateTimeFormat(locale, {
     ...options,
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
@@ -52,16 +54,17 @@ function ScheduleLinks({ links }: { links?: readonly ScheduleLink[] }) {
 }
 
 function ScheduleTags({ entry }: { entry: ScheduleItem }) {
+  const tr = useTranslations();
   const tags = scheduleBadges(entry);
   if (!tags.length) return null;
   return (
     <ul
       className={entry.kind === "recurring" ? "schedule-tags schedule-tags-inline" : "schedule-tags"}
-      aria-label="Event tags"
+      aria-label={tr("Event tags")}
     >
-      {tags.map(({ label, tone }) => (
+      {tags.map(({ label, tone }, i) => (
         <li className={tone === "ddl" ? "schedule-tag-ddl" : undefined} key={label}>
-          <PlanningText>{label}</PlanningText>
+          <PlanningText>{i < entry.tags.length ? tr(label) : label}</PlanningText>
         </li>
       ))}
     </ul>
@@ -69,6 +72,7 @@ function ScheduleTags({ entry }: { entry: ScheduleItem }) {
 }
 
 function ScheduleNote({ entry }: { entry: ScheduleCard | WeeklyEntry }) {
+  const tr = useTranslations();
   if (!entry.note) return null;
   const markdown = entry.noteFormat === "markdown";
   if (!markdown && !entry.note.includes("\n") && entry.note.length <= 200) {
@@ -91,8 +95,8 @@ function ScheduleNote({ entry }: { entry: ScheduleCard | WeeklyEntry }) {
       <details className="schedule-rich schedule-fold">
         <summary>
           <span>{threadExcerpt(entry.note, entry.noteFormat, 150)}</span>
-          <b>Show more</b>
-          <b>Show less</b>
+          <b>{tr("Show more")}</b>
+          <b>{tr("Show less")}</b>
         </summary>
         {body}
       </details>
@@ -107,18 +111,20 @@ export function ScheduleEntryCard({
   headingLevel = 3,
   completionControl,
 }: ScheduleEntryCardProps) {
+  const tr = useTranslations();
   const Heading = headingLevel === 4 ? "h4" : "h3";
   const date = "date" in entry ? entry.date : entry.month && entry.month + "-01";
-  const month = date && formatDatePart(date, { month: "short" }).toUpperCase();
+  const month = date && formatDatePart(tr.locale, date, { month: "short" }).toUpperCase();
   const isMonthOnly = !("date" in entry) || entry.datePrecision === "month";
-  const dateNumber = date && formatDatePart(date, isMonthOnly ? { year: "numeric" } : { day: "2-digit" });
+  const dateNumber =
+    date && formatDatePart(tr.locale, date, isMonthOnly ? { year: "numeric" } : { day: "2-digit" });
   const fullDate = !("date" in entry)
-    ? entry.estimate || "Date pending"
+    ? entry.estimate || tr("Date pending")
     : isMonthOnly
-      ? formatDatePart(entry.date, { month: "long", year: "numeric" })
+      ? formatDatePart(tr.locale, entry.date, { month: "long", year: "numeric" })
       : entry.endsOn
-        ? formatDateRange(entry.date, entry.endsOn)
-        : formatDatePart(entry.date, {
+        ? formatDateRange(tr.locale, entry.date, entry.endsOn)
+        : formatDatePart(tr.locale, entry.date, {
             weekday: "long",
             month: "long",
             day: "numeric",
@@ -183,9 +189,10 @@ export function ScheduleEntryCard({
   );
 }
 
-function formatRecurringDays(entry: RecurringScheduleEntry) {
+function formatRecurringDays(entry: RecurringScheduleEntry, tr: ReturnType<typeof useTranslations>) {
   const labels = entry.weekdays.map((weekday) => scheduleWeekdayLabels[weekday]);
 
+  if (tr.zh) return "每周" + labels.map((label) => tr(label).replace("星期", "")).join("、");
   if (labels.length === 1) {
     return `Every ${labels[0]}`;
   }
@@ -193,17 +200,22 @@ function formatRecurringDays(entry: RecurringScheduleEntry) {
   return `Every ${labels.slice(0, -1).join(", ")} & ${labels.at(-1)}`;
 }
 
-function formatDateRange(start: string, end: string) {
+function formatDateRange(locale: string, start: string, end: string) {
   const startDate = new Date(`${start}T00:00:00Z`);
   const endDate = new Date(`${end}T00:00:00Z`);
+  if (locale === "zh-CN")
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(
+      startDate,
+      endDate,
+    );
   const startYear = startDate.getUTCFullYear();
   const endYear = endDate.getUTCFullYear();
-  const startLabel = formatDatePart(start, {
+  const startLabel = formatDatePart(locale, start, {
     month: "short",
     day: "numeric",
     year: startYear === endYear ? undefined : "numeric",
   });
-  const endLabel = formatDatePart(end, {
+  const endLabel = formatDatePart(locale, end, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -223,6 +235,7 @@ export function RecurringScheduleEntryCard({
   headingLevel = 3,
   completionControl,
 }: RecurringScheduleEntryCardProps) {
+  const tr = useTranslations();
   const Heading = headingLevel === 4 ? "h4" : "h3";
   return (
     <article
@@ -238,14 +251,14 @@ export function RecurringScheduleEntryCard({
           <div>
             <p className="recurring-pattern">
               <CalendarRange aria-hidden="true" />
-              {formatRecurringDays(entry)}
+              {formatRecurringDays(entry, tr)}
             </p>
             <Heading>
               <PlanningText fallback={entry.language}>{entry.title}</PlanningText>
             </Heading>
           </div>
           <span className={`schedule-status schedule-status-${entry.status}`}>
-            {recurringScheduleStatusLabels[entry.status]}
+            {tr(recurringScheduleStatusLabels[entry.status])}
           </span>
         </div>
 
@@ -275,13 +288,13 @@ export function RecurringScheduleEntryCard({
           {entry.startsOn && entry.endsOn ? (
             <span>
               <CalendarRange aria-hidden="true" />
-              {formatDateRange(entry.startsOn, entry.endsOn)}
+              {formatDateRange(tr.locale, entry.startsOn, entry.endsOn)}
             </span>
           ) : entry.startsOn || entry.endsOn ? (
             <span lang="en">
               <CalendarRange aria-hidden="true" />
-              {entry.startsOn ? "From " : "Through "}
-              {formatDatePart(entry.startsOn ?? entry.endsOn!, {
+              {entry.startsOn ? tr("From") + " " : tr("Through") + " "}
+              {formatDatePart(tr.locale, entry.startsOn ?? entry.endsOn!, {
                 month: "short",
                 day: "numeric",
                 year: "numeric",

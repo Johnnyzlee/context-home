@@ -7,12 +7,12 @@ export function isIsoCalendarDate(value: string) {
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function formatDiaryDate(value: string) {
+export function formatDiaryDate(value: string, locale = "en-US") {
   if (!isIsoCalendarDate(value)) {
     return value;
   }
 
-  const weekday = new Intl.DateTimeFormat("en-US", {
+  const weekday = new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: "short",
   }).format(new Date(`${value}T00:00:00Z`));

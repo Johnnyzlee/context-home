@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { beginSubmission } from "@/lib/form-submission";
 
@@ -13,8 +14,7 @@ const errors: Record<string, string> = {
   conflict:
     "This record changed or was deleted in another view. Your input is still here; copy it before refreshing.",
   "not-found": "This diary entry no longer exists. Your input is still here.",
-  "storage-unavailable":
-    "Diary storage is unavailable. Your input is still here; try again later.",
+  "storage-unavailable": "Diary storage is unavailable. Your input is still here; try again later.",
 };
 
 type DiaryFormButtonProps = {
@@ -30,6 +30,7 @@ export function DiaryFormButton({
   className = "diary-button diary-button-primary",
   confirmation,
 }: DiaryFormButtonProps) {
+  const tr = useTranslations();
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
@@ -48,8 +49,7 @@ export function DiaryFormButton({
     const submit = (event: SubmitEvent) => {
       // Do not invoke React's form action/reset path for expected failures.
       event.preventDefault();
-      if (busy.current || (confirmation && !window.confirm(confirmation)))
-        return;
+      if (busy.current || (confirmation && !window.confirm(confirmation))) return;
       busy.current = true;
       const { data, unlock } = beginSubmission(form);
       if (confirmation) data.set("confirm_delete", "yes");
@@ -59,9 +59,10 @@ export function DiaryFormButton({
         let leaving = false;
         try {
           const result = await submitDiaryAction(data);
-          if (result.location) { window.location.assign(result.location); leaving = true; }
-          else if (result.error)
-            setError(errors[result.error] ?? errors["storage-unavailable"]);
+          if (result.location) {
+            window.location.assign(result.location);
+            leaving = true;
+          } else if (result.error) setError(errors[result.error] ?? errors["storage-unavailable"]);
           else if (result.status) {
             form.reset();
             setStatus(result.status);
@@ -69,28 +70,26 @@ export function DiaryFormButton({
           }
         } catch {
           setError(
-            "The request could not finish. Your input is still here; check your connection and login.",
+            tr("The request could not finish. Your input is still here; check your connection and login."),
           );
         } finally {
-          if (!leaving) { unlock(); busy.current = false; }
+          if (!leaving) {
+            unlock();
+            busy.current = false;
+          }
         }
       });
     };
     form.addEventListener("submit", submit);
     setReady(true);
     return () => form.removeEventListener("submit", submit);
-  }, [confirmation, router]);
+  }, [tr, confirmation, router]);
 
   return (
     <>
       {error ? (
-        <p
-          ref={feedback}
-          tabIndex={-1}
-          className="diary-inline-error"
-          role="alert"
-        >
-          {error}
+        <p ref={feedback} tabIndex={-1} className="diary-inline-error" role="alert">
+          {tr(error)}
         </p>
       ) : null}
       {status ? (
@@ -105,10 +104,10 @@ export function DiaryFormButton({
         disabled={!ready || pending}
         aria-busy={pending}
       >
-        {pending ? "Saving…" : children}
+        {pending ? tr("Saving…") : children}
       </button>
       <noscript>
-        <p>Enable JavaScript to save changes and confirm deletion.</p>
+        <p>{tr("Enable JavaScript to save changes and confirm deletion.")}</p>
       </noscript>
     </>
   );

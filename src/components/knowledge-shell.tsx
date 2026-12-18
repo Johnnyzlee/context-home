@@ -1,4 +1,7 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
+
+import { LanguageToggle } from "@/components/language-toggle";
 
 import { usePathname } from "next/navigation";
 import {
@@ -49,6 +52,7 @@ function isActivePath(pathname: string, href: string) {
 }
 
 export function KnowledgeShell({ children }: KnowledgeShellProps) {
+  const tr = useTranslations();
   const pathname = usePathname();
   const mainRef = useRef<HTMLDivElement>(null);
   const currentItem = navigation.find((item) => isActivePath(pathname, item.href));
@@ -97,7 +101,7 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
 
   return (
     <div className="knowledge-shell">
-      <aside className="knowledge-sidebar" aria-label="Personal workspace navigation">
+      <aside className="knowledge-sidebar" aria-label={tr("Personal workspace navigation")}>
         <div className="sidebar-brand">
           <span className="brand-mark" aria-hidden="true">
             <svg
@@ -116,13 +120,13 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
           </span>
           <div className="brand-copy">
             <strong>Context Home</strong>
-            <span>Personal workspace</span>
+            <span>{tr("Personal workspace")}</span>
           </div>
           <button
             className="sidebar-close-mobile"
             type="button"
             onClick={closeMobileSidebar}
-            aria-label="Close sidebar"
+            aria-label={tr("Close sidebar")}
           >
             <X aria-hidden="true" />
           </button>
@@ -130,9 +134,9 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
 
         <nav className="sidebar-navigation">
           {[
-            { label: "Planning", items: navigation.slice(0, 4) },
-            { label: "Personal", items: navigation.slice(4, 10) },
-            { label: "Access", items: navigation.slice(10) },
+            { label: tr("Planning"), items: navigation.slice(0, 4) },
+            { label: tr("Personal"), items: navigation.slice(4, 10) },
+            { label: tr("Access"), items: navigation.slice(10) },
           ].map((group) => (
             <div key={group.label} className="sidebar-group">
               <div className="sidebar-section-label">{group.label}</div>
@@ -146,10 +150,10 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
                     href={item.href}
                     key={item.href}
                     aria-current={active ? "page" : undefined}
-                    title={item.label}
+                    title={tr(item.label)}
                   >
                     <Icon aria-hidden="true" />
-                    <span>{item.label}</span>
+                    <span>{tr(item.label)}</span>
                   </a>
                 );
               })}
@@ -160,18 +164,18 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
         <div className="sidebar-footer">
           <div className="sidebar-role">
             <span className="role-avatar role-avatar-owner" aria-hidden="true">
-              O
+              {tr("O")}
             </span>
             <div className="sidebar-role-copy">
-              <strong>Owner</strong>
-              <span>Full access</span>
+              <strong>{tr("Owner")}</strong>
+              <span>{tr("Full access")}</span>
             </div>
             <ShieldCheck className="sidebar-role-shield" aria-hidden="true" />
           </div>
           <form action="/api/logout" method="post">
-            <button className="sidebar-link sidebar-logout" type="submit" title="Log out">
+            <button className="sidebar-link sidebar-logout" type="submit" title={tr("Log out")}>
               <LogOut aria-hidden="true" />
-              <span>Log out</span>
+              <span>{tr("Log out")}</span>
             </button>
           </form>
         </div>
@@ -181,7 +185,7 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
         className="sidebar-overlay"
         type="button"
         onClick={closeMobileSidebar}
-        aria-label="Close sidebar"
+        aria-label={tr("Close sidebar")}
       />
 
       <div className="knowledge-main" ref={mainRef}>
@@ -191,7 +195,7 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
               className="icon-button sidebar-trigger"
               type="button"
               onClick={toggleSidebar}
-              aria-label="Expand or collapse sidebar"
+              aria-label={tr("Expand or collapse sidebar")}
             >
               <Menu className="mobile-menu-icon" aria-hidden="true" />
               <PanelLeftClose className="desktop-collapse-icon" aria-hidden="true" />
@@ -199,13 +203,14 @@ export function KnowledgeShell({ children }: KnowledgeShellProps) {
             </button>
             <span className="topbar-divider" aria-hidden="true" />
             <div className="topbar-breadcrumb">
-              <span>Personal Workspace</span>
+              <span>{tr("Personal Workspace")}</span>
               <b>/</b>
-              <strong>{currentItem?.label ?? "Overview"}</strong>
+              <strong>{tr(currentItem?.label ?? "Overview")}</strong>
             </div>
           </div>
           <div className="topbar-actions">
-            <span className="role-pill role-pill-owner">Owner</span>
+            <span className="role-pill role-pill-owner">{tr("Owner")}</span>
+            <LanguageToggle />
             <ThemeToggle />
           </div>
         </header>

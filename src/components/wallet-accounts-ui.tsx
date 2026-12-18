@@ -1,13 +1,9 @@
 import "server-only";
+import { useTranslations } from "@/lib/i18n/server";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { walletFormAction } from "@/app/(knowledge)/wallet/actions";
 import { WalletSubmit } from "@/components/wallet-controls";
-import {
-  accessLabels,
-  recordLabels,
-  accountMoney,
-  topupsPath,
-} from "@/lib/wallet-account-format";
+import { accessLabels, recordLabels, accountMoney, topupsPath } from "@/lib/wallet-account-format";
 import { quantLang } from "@/lib/quant-format";
 import type { WalletAccount, AccountTopup } from "@/lib/wallet-accounts";
 
@@ -45,33 +41,27 @@ function Amount({
         type="text"
         inputMode="decimal"
         maxLength={16}
-        pattern={
-          signed
-            ? "-?[0-9]{1,10}([.][0-9]{1,4})?"
-            : "[0-9]{1,10}([.][0-9]{1,4})?"
-        }
+        pattern={signed ? "-?[0-9]{1,10}([.][0-9]{1,4})?" : "[0-9]{1,10}([.][0-9]{1,4})?"}
         defaultValue={value ?? ""}
         required={required}
       />
     </label>
   );
 }
-function Currency({
-  value,
-  required = false,
-}: {
-  value?: string | null;
-  required?: boolean;
-}) {
+function Currency({ value, required = false }: { value?: string | null; required?: boolean }) {
+  const tr = useTranslations();
   return (
     <label className="diary-field">
-      <span>Currency{required ? " *" : ""}</span>
+      <span>
+        {tr("Currency")}
+        {required ? " *" : ""}
+      </span>
       <input
         name="currency"
         list="account-currencies"
         maxLength={3}
         pattern="[A-Za-z]{3}"
-        placeholder="e.g. HKD"
+        placeholder={tr("e.g. HKD")}
         defaultValue={value ?? ""}
         required={required}
       />
@@ -84,20 +74,16 @@ function Currency({
   );
 }
 export function AccountsUnavailable() {
+  const tr = useTranslations();
   return (
     <section className="knowledge-card wallet-empty">
-      <h2>Balances are unavailable</h2>
-      <p>Storage could not be reached. Please try again later.</p>
+      <h2>{tr("Balances are unavailable")}</h2>
+      <p>{tr("Storage could not be reached. Please try again later.")}</p>
     </section>
   );
 }
-export function AccountForm({
-  record,
-  back,
-}: {
-  record?: WalletAccount;
-  back: string;
-}) {
+export function AccountForm({ record, back }: { record?: WalletAccount; back: string }) {
+  const tr = useTranslations();
   return (
     <form action={walletFormAction} className="diary-form wallet-form">
       <Hidden name="operation" value="save-account" />
@@ -109,41 +95,26 @@ export function AccountForm({
         </>
       ) : null}
       <p className="diary-field-help">
-        Only the name is required. Keep unknown details empty. Balance is your
-        last confirmed amount, not a live provider balance.
+        {tr(
+          "Only the name is required. Keep unknown details empty. Balance is your last confirmed amount, not a live provider balance.",
+        )}
       </p>
       <label className="diary-field">
-        <span>Name *</span>
-        <input
-          name="name"
-          required
-          maxLength={160}
-          defaultValue={record?.name ?? ""}
-          dir="auto"
-        />
+        <span>{tr("Name *")}</span>
+        <input name="name" required maxLength={160} defaultValue={record?.name ?? ""} dir="auto" />
       </label>
       <label className="diary-field">
-        <span>Account / Number</span>
-        <input
-          name="account_number"
-          maxLength={320}
-          defaultValue={record?.account_number ?? ""}
-          dir="auto"
-        />
+        <span>{tr("Account / Number")}</span>
+        <input name="account_number" maxLength={320} defaultValue={record?.account_number ?? ""} dir="auto" />
       </label>
       <fieldset className="wallet-price-fields">
-        <legend>Current balance</legend>
+        <legend>{tr("Current balance")}</legend>
         <div className="wallet-form-grid">
-          <Amount
-            name="balance"
-            label="Balance"
-            value={record?.balance}
-            signed
-          />
+          <Amount name="balance" label={tr("Balance")} value={record?.balance} signed />
           <Currency value={record?.currency} />
         </div>
         <label className="diary-field">
-          <span>Balance checked on</span>
+          <span>{tr("Balance checked on")}</span>
           <input
             name="balance_checked_on"
             type="date"
@@ -153,41 +124,36 @@ export function AccountForm({
           />
         </label>
         <p className="diary-field-help">
-          A known balance needs a currency and confirmation date. Zero means no
-          remaining balance; a blank amount is unknown. Negative balances are
-          allowed. Currency can be recorded before the balance is known.
+          {tr(
+            "A known balance needs a currency and confirmation date. Zero means no remaining balance; a blank amount is unknown. Negative balances are allowed. Currency can be recorded before the balance is known.",
+          )}
         </p>
       </fieldset>
       <fieldset className="wallet-price-fields">
-        <legend>Management access</legend>
+        <legend>{tr("Management access")}</legend>
         <label className="diary-field">
-          <span>Type</span>
+          <span>{tr("Type")}</span>
           <select name="access_type" defaultValue={record?.access_type ?? ""}>
-            <option value="">Not recorded</option>
+            <option value="">{tr("Not recorded")}</option>
             {Object.entries(accessLabels).map(([key, label]) => (
               <option key={key} value={key}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </select>
         </label>
         <label className="diary-field">
-          <span>Website URL, app name or mini program path</span>
-          <input
-            name="access_value"
-            maxLength={2000}
-            defaultValue={record?.access_value ?? ""}
-            dir="auto"
-          />
+          <span>{tr("Website URL, app name or mini program path")}</span>
+          <input name="access_value" maxLength={2000} defaultValue={record?.access_value ?? ""} dir="auto" />
         </label>
         <p className="diary-field-help">
-          Choose a type and enter its destination together. Website URLs open in
-          a new tab. App and WeChat mini program names or opening instructions
-          appear as text.
+          {tr(
+            "Choose a type and enter its destination together. Website URLs open in a new tab. App and WeChat mini program names or opening instructions appear as text.",
+          )}
         </p>
       </fieldset>
       <label className="diary-field">
-        <span>Notes</span>
+        <span>{tr("Notes")}</span>
         <textarea
           name="notes"
           rows={4}
@@ -200,7 +166,7 @@ export function AccountForm({
       <div className="wallet-actions">
         <WalletSubmit account />
         <a className="diary-button diary-button-secondary" href={back}>
-          Cancel
+          {tr("Cancel")}
         </a>
       </div>
     </form>
@@ -217,6 +183,7 @@ export function TopupEntry({
   page?: number;
   compact?: boolean;
 }) {
+  const tr = useTranslations();
   return (
     <article className="wallet-history-entry" id={`topup-${record.id}`}>
       <div className="wallet-history-line">
@@ -225,30 +192,28 @@ export function TopupEntry({
             <time dateTime={record.event_date}>{record.event_date}</time>
           </small>
           <h4>
-            <Text
-              value={record.description || recordLabels[record.record_type]}
-            />
+            <Text value={record.description || tr(recordLabels[record.record_type])} />
           </h4>
-          <small>
-            {record.description ? recordLabels[record.record_type] : null}
-          </small>
+          <small>{record.description ? tr(recordLabels[record.record_type]) : null}</small>
         </div>
         {record.amount !== null ? (
           <span>
             {record.record_type === "topup"
-              ? "Paid"
+              ? tr("Paid")
               : record.record_type === "spending"
-                ? "Spent"
-                : "Amount"}{" "}
+                ? tr("Spent")
+                : tr("Amount")}{" "}
             {accountMoney(record.amount, record.currency)}
           </span>
         ) : null}
         {record.credited !== null ? (
-          <span>Credited {accountMoney(record.credited, record.currency)}</span>
+          <span>
+            {tr("Credited")} {accountMoney(record.credited, record.currency)}
+          </span>
         ) : null}
         {record.balance_after !== null ? (
           <span>
-            Balance {accountMoney(record.balance_after, record.currency)}
+            {tr("Balance")} {accountMoney(record.balance_after, record.currency)}
           </span>
         ) : null}
         {record.receipt_url ? (
@@ -258,7 +223,7 @@ export function TopupEntry({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open receipt <ExternalLink size={14} aria-hidden="true" />
+            {tr("Open receipt")} <ExternalLink size={14} aria-hidden="true" />
           </a>
         ) : null}
       </div>
@@ -266,7 +231,7 @@ export function TopupEntry({
         <>
           {record.payment_method ? (
             <p className="wallet-history-notes">
-              Payment method: <Text value={record.payment_method} />
+              {tr("Payment method:")} <Text value={record.payment_method} />
             </p>
           ) : null}
           {record.notes ? (
@@ -279,7 +244,7 @@ export function TopupEntry({
               className="diary-button diary-button-secondary"
               href={`/wallet/accounts/${record.account_id}/topups/${record.id}/edit?${new URLSearchParams({ back, page: String(page) })}`}
             >
-              Edit record
+              {tr("Edit record")}
             </a>
             <form action={walletFormAction}>
               <Hidden name="operation" value="delete-topup" />
@@ -305,6 +270,7 @@ export function AccountEntry({
   back: string;
   topups: AccountTopup[];
 }) {
+  const tr = useTranslations();
   return (
     <details className="wallet-entry" id={`account-${record.id}`}>
       <summary className="wallet-row wallet-account-row">
@@ -313,17 +279,13 @@ export function AccountEntry({
             <Text value={record.name} />
           </strong>
         </span>
-        <span data-label="Balance">
-          {accountMoney(record.balance, record.currency)}
-        </span>
+        <span data-label={tr("Balance")}>{accountMoney(record.balance, record.currency)}</span>
         <span className="wallet-date">
-          <small>Balance checked</small>
+          <small>{tr("Balance checked")}</small>
           {record.balance_checked_on ? (
-            <time dateTime={record.balance_checked_on}>
-              {record.balance_checked_on}
-            </time>
+            <time dateTime={record.balance_checked_on}>{record.balance_checked_on}</time>
           ) : (
-            <span>Not recorded</span>
+            <span>{tr("Not recorded")}</span>
           )}
         </span>
         <ChevronDown className="wallet-chevron" aria-hidden="true" />
@@ -331,16 +293,16 @@ export function AccountEntry({
       <div className="wallet-entry-body">
         <dl className="wallet-facts wallet-account-facts">
           <div>
-            <dt>Account / Number</dt>
+            <dt>{tr("Account / Number")}</dt>
             <dd>
               <Text value={record.account_number} />
             </dd>
           </div>
           <div>
             <dt>
-              Management access
+              {tr("Management access")}
               {record.access_type
-                ? ` · ${accessLabels[record.access_type as keyof typeof accessLabels]}`
+                ? ` · ${tr(accessLabels[record.access_type as keyof typeof accessLabels])}`
                 : ""}
             </dt>
             <dd>
@@ -362,37 +324,34 @@ export function AccountEntry({
         </dl>
         {record.notes ? (
           <div className="wallet-notes">
-            <h3>Notes</h3>
+            <h3>{tr("Notes")}</h3>
             <p>
               <Text value={record.notes} />
             </p>
           </div>
         ) : null}
-        <section className="wallet-history-preview" aria-label="Records">
+        <section className="wallet-history-preview" aria-label={tr("Records")}>
           <div className="wallet-history-heading">
-            <h3>Records</h3>
+            <h3>{tr("Records")}</h3>
             <div className="wallet-actions">
               <a
                 className="text-link"
                 href={`/wallet/accounts/${record.id}/topups/new?${new URLSearchParams({ back })}`}
               >
-                Add record
+                {tr("Add record")}
               </a>
               {topups.length ? (
                 <a className="text-link" href={topupsPath(record.id, back)}>
-                  View all records
+                  {tr("View all records")}
                 </a>
               ) : null}
             </div>
           </div>
           {topups.length ? (
-            topups.map((t) => (
-              <TopupEntry key={t.id} record={t} back={back} compact />
-            ))
+            topups.map((t) => <TopupEntry key={t.id} record={t} back={back} compact />)
           ) : (
             <p className="diary-field-help">
-              No records yet. Add a top-up, balance check, spending or another
-              account record.
+              {tr("No records yet. Add a top-up, balance check, spending or another account record.")}
             </p>
           )}
         </section>
@@ -401,7 +360,7 @@ export function AccountEntry({
             className="diary-button diary-button-secondary"
             href={`/wallet/accounts/${record.id}/edit?${new URLSearchParams({ back })}`}
           >
-            Edit
+            {tr("Edit")}
           </a>
           <form action={walletFormAction}>
             <Hidden name="operation" value="delete-account" />
@@ -427,6 +386,7 @@ export function TopupForm({
   back: string;
   page?: number;
 }) {
+  const tr = useTranslations();
   const type = record?.record_type ?? "topup";
   return (
     <form action={walletFormAction} className="diary-form wallet-form">
@@ -441,18 +401,19 @@ export function TopupForm({
         </>
       ) : null}
       <label className="diary-field">
-        <span>Record type</span>
+        <span>{tr("Record type")}</span>
         <select name="record_type" defaultValue={type}>
           {Object.entries(recordLabels).map(([key, label]) => (
             <option key={key} value={key}>
-              {label}
+              {tr(label)}
             </option>
           ))}
         </select>
       </label>
       <label className="diary-field">
         <span data-record-description-label>
-          Description{type === "other" ? " *" : ""}
+          {tr("Description")}
+          {type === "other" ? " *" : ""}
         </span>
         <input
           name="description"
@@ -463,11 +424,12 @@ export function TopupForm({
         />
       </label>
       <p className="diary-field-help">
-        Add one record at a time. Top-up is the default. Changing type clears
-        monetary amounts so you can confirm their new meaning.
+        {tr(
+          "Add one record at a time. Top-up is the default. Changing type clears monetary amounts so you can confirm their new meaning.",
+        )}
       </p>
       <label className="diary-field">
-        <span>Date *</span>
+        <span>{tr("Date *")}</span>
         <input
           name="event_date"
           required
@@ -482,90 +444,64 @@ export function TopupForm({
           <Amount
             name="amount"
             label={
-              type === "spending"
-                ? "Amount spent"
-                : type === "other"
-                  ? "Amount"
-                  : "Amount paid"
+              type === "spending" ? tr("Amount spent") : type === "other" ? tr("Amount") : tr("Amount paid")
             }
             value={record?.amount}
             required={type === "topup" || type === "spending"}
           />
         </div>
-        <Currency
-          value={record?.currency ?? account.currency}
-          required={type !== "other"}
-        />
+        <Currency value={record?.currency ?? account.currency} required={type !== "other"} />
       </div>
       <div data-record-credit hidden={type !== "topup"}>
-        <Amount
-          name="credited"
-          label="Amount credited"
-          value={record?.credited}
-        />
+        <Amount name="credited" label={tr("Amount credited")} value={record?.credited} />
         <p className="diary-field-help">
-          Optional. Record the amount received, including a recharge bonus.
+          {tr("Optional. Record the amount received, including a recharge bonus.")}
         </p>
       </div>
       <Amount
         name="balance_after"
-        label={type === "check" ? "Observed balance" : "Balance after"}
+        label={type === "check" ? tr("Observed balance") : tr("Balance after")}
         value={record?.balance_after}
         signed
         required={type === "check"}
       />
       <p className="diary-field-help">
-        All monetary fields use the selected currency. Balance check needs an
-        observed balance. Other needs a description and can omit all amounts.
+        {tr(
+          "All monetary fields use the selected currency. Balance check needs an observed balance. Other needs a description and can omit all amounts.",
+        )}
       </p>
       {record ? (
         <p className="diary-field-help">
-          Editing a past record does not change the current account balance. Use
-          Edit account to correct it separately.
+          {tr(
+            "Editing a past record does not change the current account balance. Use Edit account to correct it separately.",
+          )}
         </p>
       ) : (
         <>
           <label className="wallet-balance-option">
-            <input
-              type="checkbox"
-              name="update_balance"
-              value="yes"
-              defaultChecked
-            />
-            <span>Use the recorded balance as the current account balance</span>
+            <input type="checkbox" name="update_balance" value="yes" defaultChecked />
+            <span>{tr("Use the recorded balance as the current account balance")}</span>
           </label>
           <p className="diary-field-help">
-            Only applies when you enter a balance. It uses the record date as
-            the confirmation date and must match the account currency and not
-            predate the latest confirmation. Uncheck for historical records.
-            Leaving the balance empty never changes the current balance. Paid or
-            spent amounts are never automatically added or subtracted.
+            {tr(
+              "Only applies when you enter a balance. It uses the record date as the confirmation date and must match the account currency and not predate the latest confirmation. Uncheck for historical records. Leaving the balance empty never changes the current balance. Paid or spent amounts are never automatically added or subtracted.",
+            )}
           </p>
         </>
       )}
       <label className="diary-field">
-        <span>Payment method</span>
-        <input
-          name="payment_method"
-          maxLength={300}
-          defaultValue={record?.payment_method ?? ""}
-          dir="auto"
-        />
+        <span>{tr("Payment method")}</span>
+        <input name="payment_method" maxLength={300} defaultValue={record?.payment_method ?? ""} dir="auto" />
       </label>
       <label className="diary-field">
-        <span>Receipt link</span>
-        <input
-          name="receipt_url"
-          type="url"
-          maxLength={2000}
-          defaultValue={record?.receipt_url ?? ""}
-        />
+        <span>{tr("Receipt link")}</span>
+        <input name="receipt_url" type="url" maxLength={2000} defaultValue={record?.receipt_url ?? ""} />
         <small className="diary-field-help">
-          Email webpage or receipt URL. Displays as Open receipt.
+          {tr("Email webpage or receipt URL. Displays as Open receipt.")}
         </small>
       </label>
       <label className="diary-field">
-        <span>Notes</span>
+        <span>{tr("Notes")}</span>
         <textarea
           name="notes"
           rows={4}
@@ -577,11 +513,8 @@ export function TopupForm({
       </label>
       <div className="wallet-actions">
         <WalletSubmit topup />
-        <a
-          className="diary-button diary-button-secondary"
-          href={topupsPath(account.id, back, page)}
-        >
-          Cancel
+        <a className="diary-button diary-button-secondary" href={topupsPath(account.id, back, page)}>
+          {tr("Cancel")}
         </a>
       </div>
     </form>

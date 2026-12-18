@@ -1,0 +1,95 @@
+.private-file,
+.file-upload {
+  padding: 1rem 1.15rem;
+}
+.private-file + .private-file {
+  border-top: 1px solid var(--border);
+}
+.file-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+}
+.file-info {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted-foreground);
+  font-size: 0.77rem;
+  overflow-wrap: anywhere;
+}
+.file-info a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 620;
+  color: var(--foreground);
+  font-size: 0.9rem;
+  width: fit-content;
+  max-width: 100%;
+}
+.file-info a:hover,
+.file-manage summary:hover {
+  text-decoration: underline;
+}
+.file-info svg {
+  flex: none;
+}
+.file-upload summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.file-upload summary span {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 450;
+}
+.file-manage {
+  font-size: 0.77rem;
+  margin-left: 3.3rem;
+  margin-top: 0.45rem;
+}
+.file-manage summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.file-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  font-size: 0.8rem;
+  margin-top: 1rem;
+}
+.file-options :is(input:not([type="checkbox"]), select) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  color: var(--foreground);
+  background: var(--background);
+}
+.files-library details p {
+  margin-top: 0.8rem;
+}
+@media (max-width: 600px) {
+  .file-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .file-item .file-access {
+    grid-column: 2;
+  }
+  .file-manage {
+    margin-left: 3rem;
+  }
+  .file-upload summary {
+    flex-wrap: wrap;
+  }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -16,13 +17,13 @@ export function PositionFilter({
   initialCount: number;
   children: ReactNode;
 }) {
+  const tr = useTranslations();
   const ref = useRef<HTMLDetailsElement>(null);
   const [count, setCount] = useState(initialCount);
   useEffect(() => {
     const picker = ref.current!;
     function dismiss(event: Event) {
-      if (picker.open && !picker.contains(event.target as Node))
-        picker.open = false;
+      if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
     }
     document.addEventListener("pointerdown", dismiss);
     document.addEventListener("focusin", dismiss);
@@ -46,32 +47,26 @@ export function PositionFilter({
       <summary>
         {label}
         <span aria-live="polite">
-          {count ? `${count} selected` : emptyLabel}
+          {count ? (tr.zh ? `已选 ${count} 项` : `${count} selected`) : emptyLabel}
           <ChevronDown aria-hidden="true" size={16} />
         </span>
       </summary>
       <div className="position-options">
         <fieldset
           aria-label={label}
-          onChange={(event) =>
-            setCount(
-              event.currentTarget.querySelectorAll("input:checked").length,
-            )
-          }
+          onChange={(event) => setCount(event.currentTarget.querySelectorAll("input:checked").length)}
         >
           {children}
         </fieldset>
         <button
           type="button"
           onClick={() => {
-            for (const box of ref.current!.querySelectorAll<HTMLInputElement>(
-              "input:checked",
-            ))
+            for (const box of ref.current!.querySelectorAll<HTMLInputElement>("input:checked"))
               box.checked = false;
             setCount(0);
           }}
         >
-          Clear selection
+          {tr("Clear selection")}
         </button>
       </div>
     </details>

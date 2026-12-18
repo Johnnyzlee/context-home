@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import Link from "next/link";
 import { Bot, Plus, Activity } from "lucide-react";
 import { AgentGrants } from "@/components/agent-grants";
@@ -10,25 +11,26 @@ import { saveAgent } from "./actions";
 import "./agents.css";
 
 export default async function AgentsPage({ searchParams }: PageProps<"/agents">) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { error, notice } = await searchParams;
   const agents = await listAgents().catch(() => null);
   return (
     <div className="page-stack agents agent-directory">
       <PageHeading
-        eyebrow="OWNER CONTROLS"
-        title="Agents"
-        description="Choose what each assistant can see and which changes need your approval."
+        eyebrow={tr("OWNER CONTROLS")}
+        title={tr("Agents")}
+        description={tr("Choose what each assistant can see and which changes need your approval.")}
         actions={
           agents && (
             <div className="agent-row">
               <span className="count-chip">
                 <Bot aria-hidden="true" />
-                {agents.filter((a) => a.active).length} active
+                {agents.filter((a) => a.active).length} {tr("active")}
               </span>
               <Link prefetch={false} href="/agents/today" className="agent-button">
                 <Activity aria-hidden="true" />
-                Today’s activity
+                {tr("Today’s activity")}
               </Link>
             </div>
           )
@@ -42,34 +44,35 @@ export default async function AgentsPage({ searchParams }: PageProps<"/agents">)
           <details className="knowledge-card new-agent" open={!agents.length || !!error}>
             <summary>
               <Plus aria-hidden="true" />
-              New agent
+              {tr("New agent")}
             </summary>
             <div className="agent-panel">
               <p>
-                New agents start with no permissions and no key. Review access before connecting an
-                assistant.
+                {tr(
+                  "New agents start with no permissions and no key. Review access before connecting an assistant.",
+                )}
               </p>
               <form action={saveAgent} className="agent-create">
                 <input name="operation" type="hidden" value="new" />
                 <label>
-                  Agent name
+                  {tr("Agent name")}
                   <input
                     name="name"
-                    placeholder="e.g. Morning assistant"
+                    placeholder={tr("e.g. Morning assistant")}
                     required
                     maxLength={80}
                     autoComplete="off"
                   />
                 </label>
-                <button className="agent-button primary">Create agent</button>
+                <button className="agent-button primary">{tr("Create agent")}</button>
               </form>
             </div>
           </details>
           {agents.length > 0 && (
-            <section className="agent-cards" aria-label="API access">
+            <section className="agent-cards" aria-label={tr("API access")}>
               {agents.map((agent, i) => {
                 const href = "/agents/" + agent.id;
-                const subtitle = [agent.runtime && runtimes[agent.runtime], agent.host, agent.connection]
+                const subtitle = [agent.runtime && tr(runtimes[agent.runtime]), agent.host, agent.connection]
                   .filter(Boolean)
                   .join(" · ");
                 return (
@@ -88,23 +91,26 @@ export default async function AgentsPage({ searchParams }: PageProps<"/agents">)
                     </header>
                     <AgentGrants agent={agent} />
                     {agent.policy.read !== "none" && (
-                      <p>Optional Schedule fields · {agent.policy.fields.join(", ") || "none"}</p>
+                      <p>
+                        {tr("Optional Schedule fields ·")}{" "}
+                        {agent.policy.fields.map(tr).join(tr.zh ? "、" : ", ") || tr("none")}
+                      </p>
                     )}
                     <p className="agent-last">
-                      Last request ·{" "}
-                      {agent.last_active ? <DateStamp date={agent.last_active} /> : "Never"}
+                      {tr("Last request ·")}{" "}
+                      {agent.last_active ? <DateStamp date={agent.last_active} /> : tr("Never")}
                     </p>
                     <footer>
                       {agent.pending > 0 && (
                         <a className="agent-pending" href={href + "?view=approvals"}>
-                          {agent.pending} pending
+                          {agent.pending} {tr("pending")}
                         </a>
                       )}
                       <a className="agent-button" href={href + "?view=preview"}>
-                        View as
+                        {tr("View as")}
                       </a>
                       <a className="agent-button primary" href={href}>
-                        Manage
+                        {tr("Manage")}
                       </a>
                     </footer>
                   </article>

@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import { HomeContext } from "@/components/home-context";
 import { CalendarDays } from "lucide-react";
 
@@ -36,31 +37,48 @@ function formatWeekRange(startsOn: string, endsOn: string) {
 }
 
 export default async function OverviewPage() {
+  const tr = await getTranslations();
   await requireSession("owner");
   const overview = await getWeeklyOverview();
 
   return (
     <div className="page-stack home-page">
       <PageHeading
-        title="Overview"
-        description={`Next 14 days · ${formatWeekRange(overview.startsOn, overview.endsOn)}`}
+        title={tr("Overview")}
+        description={
+          tr.zh
+            ? "未来 14 天 · " +
+              new Intl.DateTimeFormat("zh-CN", { timeZone: "UTC", dateStyle: "medium" }).formatRange(
+                new Date(overview.startsOn),
+                new Date(overview.endsOn),
+              )
+            : `Next 14 days · ${formatWeekRange(overview.startsOn, overview.endsOn)}`
+        }
         actions={
           <span className="count-chip">
             <CalendarDays aria-hidden="true" />
-            {overview.itemCount} {overview.itemCount === 1 ? "item" : "items"}
+            {overview.itemCount} {overview.itemCount === 1 ? tr("item") : tr("items")}
           </span>
         }
       />
-      {overview.storageAvailable && !overview.completionStorageAvailable ? <p className="notice-banner" role="status">
-        Manual completion is unavailable. Completed Schedule items may appear here until storage returns.
-      </p> : null}
+      {overview.storageAvailable && !overview.completionStorageAvailable ? (
+        <p className="notice-banner" role="status">
+          {tr(
+            "Manual completion is unavailable. Completed Schedule items may appear here until storage returns.",
+          )}
+        </p>
+      ) : null}
       <HomeContext />
-      {!overview.storageAvailable ? <p className="notice-banner" role="status">
-        Schedule is unavailable. Schedule items are missing from this view.
-      </p> : null}
-      {!overview.radarStorageAvailable ? <p className="notice-banner" role="status">
-        Radar is unavailable. Radar dates are missing from this view.
-      </p> : null}
+      {!overview.storageAvailable ? (
+        <p className="notice-banner" role="status">
+          {tr("Schedule is unavailable. Schedule items are missing from this view.")}
+        </p>
+      ) : null}
+      {!overview.radarStorageAvailable ? (
+        <p className="notice-banner" role="status">
+          {tr("Radar is unavailable. Radar dates are missing from this view.")}
+        </p>
+      ) : null}
       <WeeklyOverviewAgenda monthly={overview.monthly} days={overview.days} startsOn={overview.startsOn} />
     </div>
   );

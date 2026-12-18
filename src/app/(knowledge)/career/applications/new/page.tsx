@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import { ApplicationDetailsFields } from "@/components/application-details-fields";
 import { randomUUID } from "node:crypto";
 import { requireSession } from "@/lib/auth-server";
@@ -5,14 +6,15 @@ import { CareerProgressFields } from "@/components/career-progress-fields";
 import { ProgressSubmit } from "@/components/career-progress-controls";
 
 export default async function NewApplication() {
+  const tr = await getTranslations();
   await requireSession("owner");
   return (
     <div className="page-stack planning-page">
       <a href="/career" className="text-link">
-        ← Career
+        {tr("← Career")}
       </a>
       <header className="page-heading">
-        <h1>Add application</h1>
+        <h1>{tr("Add application")}</h1>
       </header>
       <section className="knowledge-card planning-card">
         <form className="diary-form" method="post">
@@ -22,10 +24,10 @@ export default async function NewApplication() {
           <div className="quant-actions">
             <ProgressSubmit creating />
             <a className="text-link" href="/career">
-              Cancel
+              {tr("Cancel")}
             </a>
           </div>
-          <noscript>Enable JavaScript to save changes.</noscript>
+          <noscript>{tr("Enable JavaScript to save changes.")}</noscript>
         </form>
       </section>
     </div>

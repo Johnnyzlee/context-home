@@ -14,6 +14,7 @@ export type Agent = {
   policy: Policy;
   module_access: ModuleAccess;
   has_key: boolean;
+  shared_files: boolean;
   expires_at: Date | null;
   active: boolean;
   pending: number;
@@ -79,6 +80,9 @@ export async function transaction<T>(work: (db: Database) => Promise<T>): Promis
 
 export const agentColumns = `a.id,a.name,a.enabled,a.revision,a.policy,a.module_access,a.expires_at,
   a.key_digest IS NOT NULL AS has_key,
+  EXISTS(SELECT 1 FROM file_grants g JOIN private_files f ON f.id=g.file_id
+    WHERE g.agent_id=a.id AND g.agent_revision=a.revision AND f.environment=a.environment
+      AND g.expires_at>clock_timestamp()) AS shared_files,
   a.enabled AND a.key_digest IS NOT NULL AND (a.expires_at IS NULL OR a.expires_at>clock_timestamp()) AS active,
   (SELECT count(*)::int FROM agent_requests WHERE agent_id=a.id AND state='pending') AS pending,
   (SELECT occurred_at FROM agent_activity WHERE agent_id=a.id AND actor='agent'

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
+import { getTranslations } from "@/lib/i18n/server";
+import { LanguageProvider } from "@/lib/i18n/client";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Context Home",
-  description: "A private, role-aware personal workspace.",
-  robots: {
-    index: false,
-    follow: false,
-    noarchive: true,
-    nocache: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getTranslations();
+  return {
+    title: "Context Home",
+    description: tr("A private, role-aware personal workspace."),
+    robots: {
+      index: false,
+      follow: false,
+      noarchive: true,
+      nocache: true,
+    },
+  };
+}
 
 const themeBootScript = `
   (function () {
@@ -35,13 +40,16 @@ const themeBootScript = `
   })();
 `;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { locale } = await getTranslations();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <LanguageProvider locale={locale}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

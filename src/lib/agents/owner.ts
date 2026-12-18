@@ -14,6 +14,7 @@ import {
   type Activity,
   type Database,
 } from "@/lib/agents/storage";
+import { sharedFiles } from "@/lib/private-files";
 import { collectionTitle, readablePaths } from "@/lib/agents/collections";
 import { readAllRadar, readAllSchedules, readSnapshot } from "@/lib/agents/full-reads";
 import { moduleAccess, moduleNames } from "@/lib/agents/modules";
@@ -36,7 +37,8 @@ export async function listAgents() {
 
 function previewChoices(agent: Agent) {
   const paths = readablePaths(agent.policy, agent.module_access);
-  if (!paths.length) return [];
+  const files = agent.shared_files ? [["files", "Shared files"]] : [];
+  if (!paths.length) return files;
   const [first, ...rest] = paths.map((path) => [
     path,
     path === "schedules" ? "Schedule" : collectionTitle(path),
@@ -48,12 +50,15 @@ function previewChoices(agent: Agent) {
     ...(agent.policy.read === "all" ? [["agenda", "Schedule · Upcoming agenda"]] : []),
     ...(agent.module_access.radar === "read" ? [["radar-all", "Radar · All pages"]] : []),
     ...rest,
+    ...files,
   ];
 }
 
 async function previewRead(db: Database, agent: Agent, selected: string, page: number) {
   try {
     switch (selected) {
+      case "files":
+        return { items: await sharedFiles(db, agent), page: 1, nextPage: null };
       case "snapshot":
         return await readSnapshot(db, agent);
       case "radar-all":

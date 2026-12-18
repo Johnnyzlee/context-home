@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ArrowLeft, FileText, LockKeyhole } from "lucide-react";
 
@@ -10,6 +11,7 @@ type NoteDetailProps = {
 };
 
 export function NoteDetail({ note, backHref, backLabel }: NoteDetailProps) {
+  const tr = useTranslations();
   const Content = note.Content;
 
   return (
@@ -29,7 +31,7 @@ export function NoteDetail({ note, backHref, backLabel }: NoteDetailProps) {
                 <time dateTime={note.date}>{note.date}</time>
                 <span className="access-badge access-badge-owner">
                   <LockKeyhole aria-hidden="true" />
-                  Owner only
+                  {tr("Owner only")}
                 </span>
               </div>
               <h1>{note.title}</h1>

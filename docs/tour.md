@@ -1,74 +1,63 @@
 # A week with Context Home
 
-**English** · [简体中文](tour.zh-CN.md)　 / 　[Home](../README.md) · [Agent API](agent-api.md) · [Setup](setup.md)
+**English** · [简体中文](tour.zh-CN.md)　 / 　[Home](../README.md) · [Setup](setup.md) · [Agent API](agent-api.md)
 
-[Start the local demo](../README.md#try-the-demo) and try these with the sample data. Dates move with the day you start the demo. The screenshots show one run.
+[Start the demo](../README.md#try-the-demo). It comes with two weeks of fictional plans. Four local scripts have each used their own key to read records and add or propose events. Start anywhere.
 
 ## Tomorrow’s meeting
 
-The design review starts at 15:00. A teammate needs to leave for school pickup, so the team will end by 15:45. Open **Threads → Make design reviews shorter** to find out how the agenda changed. Search **Schedule** for `team` to see the room and the note about a private budget discussion.
+The team meets at 15:00 in Studio A. My private note says to discuss the draft budget after the guests leave. How much of that does 小豆 need to help me prepare?
 
-Now open **Agents → 小豆 → View as**. The assistant can see upcoming titles, dates and times. It can propose a prep block at 14:40 without receiving the meeting room, the budget note or the story about school pickup.
+Search **Schedule** for “team”. Then open **Agents → 小豆 → View as** and look for the same meeting.
 
-| Owner · Schedule search | 小豆 · View as |
+| My calendar | What 小豆 can see |
 | --- | --- |
-| [![The owner sees Studio A and a private budget note on the team design review.](images/meeting-owner.png)](images/meeting-owner.png) | [![The preview shows the meeting title, date and time alongside the birthday cake pickup.](images/meeting-agent.png)](images/meeting-agent.png) |
+| [![My view includes Studio A and a private budget note.](images/meeting-owner.png)](images/meeting-owner.png) | [![The assistant sees the time and title, along with the birthday cake pickup.](images/meeting-agent.png)](images/meeting-agent.png) |
 
-The same view also shows a birthday cake pickup. That’s a useful surprise. A seven-day grant covers eligible entries in those seven days, even the ones unrelated to work. Choose a narrower window or no reads when that is too much.
+小豆 sees the date, time and title. The room and note stay private. The birthday cake pickup is also visible because it falls in the same seven days. To keep those titles private, disable Schedule reads and allow proposals only.
 
-On a phone, open **Agents → 小豆 → Approvals**. You can see exactly what will go into Schedule before you decide.
+Under **Approvals**, 小豆 suggests setting aside 20 minutes at 14:40. Choose **Approve change** and search Schedule for “two questions”. If you reject the suggestion, the original meeting stays put.
 
 <p align="center">
-  <img src="images/mobile.png" width="36%" alt="Overview on a phone with a recent decision and the pending Muse proposal.">
-  &nbsp;&nbsp;
-  <img src="images/meeting.png" width="36%" alt="The mobile approval screen for 小豆’s proposed 14:40 preparation block, with no meeting location.">
+  <img src="images/mobile.png" width="36%" alt="Overview on a phone with a recent decision and an upcoming bill.">
+  <img src="images/meeting.png" width="36%" alt="小豆 suggests preparing two questions twenty minutes before the meeting.">
 </p>
 
 ## Catching a train
 
-The Harbor Bay trip starts eight days from now. That puts the departure beyond 小豆’s seven-day window and inside Hermes’s fourteen days. Compare the two previews. Hermes uses the time and meeting point to propose an 08:40 rendezvous for the 09:10 train.
+“Which entrance? What time?” Search **Schedule** for “station”. Hermes can read times and locations for the next 14 days and add events directly. It worked back half an hour from the 09:10 train and added 08:40 at the north entrance.
 
-Try rejecting it. **Activity** records the decision. **Schedule** still contains the train and hotel check-in. Neither the script nor the website makes a reservation or contacts another person.
+![The train and the earlier meeting that Hermes added to Schedule.](images/travel.png)
 
-![Hermes proposes meeting at Central Station thirty minutes before departure.](images/travel.png)
+In **Files**, find `harbor-bay-itinerary.txt` and choose **Share or remove** below the file name. Select Hermes and choose **Share for 1 hour**. In **Agents → Hermes → View as**, select **Shared files** and choose **Show records**. Only that file appears. Return to Files and choose **Revoke**. Future downloads stop. Previously downloaded copies remain.
 
-## A weekend idea that might stay an idea
+## Suggesting events without reading my calendar
 
-Search **Radar** for the pottery class. Registration opens soon, but you still need to ask about tools. The opening appears in Overview without reserving your afternoon. The outdoor film night might depend on the weather. The dawn chorus has no date at all.
+- **Muse** can see a subscription and a credit card bill in Wallet. The bill is due first. Muse suggests checking both the day before it’s due. The title leaves out the amounts, card and service names.
+- **Grok Bot** sees the Harbor Radio interview and suggests picking two clips at 18:30 the night before. Open **Career → Timeline** to find the producer’s request.
 
-Grok Bot can read these ideas. It has no Schedule access. If you decide to go, add the commitment yourself. Archiving a Radar item takes it out of the active list but leaves it visible to agents with Radar access.
-
-## The listening walk
-
-The **Neighborhood sound map** open call inspired the walk. Imagine taking over the planning a week later. Start with the questions you would ask.
-
-| Your question | Where to look | The detail that matters |
-| --- | --- | --- |
-| Why go? | Radar | Community radio is collecting short recordings. |
-| What did we promise? | Schedule | Twelve neighbors are meeting at the Glasshouse courtyard at 17:30. |
-| Why change the route? | Threads | The lift is out. Everyone needs step-free access. |
-| What do we print? | Files | Use `route-cards-print.pdf`. The earlier draft still shows the bridge. |
-| What goes in my bag? | Inventory | The microphone is in the blue pouch. Batteries are in the desk drawer. |
-| How should we record? | Notes | Listen for one minute first and get consent before sharing a clip. |
-| What needs my decision? | Agents → Muse | Check the gate three days before the walk. |
-
-| The decision behind the change | The next step awaiting approval |
+| A change of plans | A reminder to review |
 | --- | --- |
-| [![The walk thread records why the group needs a new route.](images/thread.png)](images/thread.png) | [![Muse proposes a side-gate check at the venue.](images/approval.png)](images/approval.png) |
+| [![The walk thread explains why the group changed its meeting point.](images/thread.png)](images/thread.png) | [![Muse proposes a reminder to check the renewal and bill.](images/approval.png)](images/approval.png) |
 
-The website doesn’t infer links between these records. The [demo script](../scripts/demo-agents.mjs) matches the Schedule and Thread titles, checks the recorded decision, and uses the scheduled time and venue. The Overview cards independently show the latest non-status event in an active thread and the oldest pending Schedule creation. They can refer to different plans.
+These are the two cards at the top of Overview. One opens the latest update in an active thread. The other opens the oldest pending request to add an event. They can be about different things.
 
-## Picking up where you left off
+## From an idea to a day out
 
-- **Career** → Under Harbor Radio, expand **Timeline**. The producer asked for two short clips. The next step is to check which ones you have permission to share. Find the portfolio conversation in Overview, four days from today. The application is editable in the UI. Calendar activities come from source.
-- **Wallet** → Expand **Photo storage** to see what to check before it renews. Compare it with **Language club**, a two-week trial with auto-renew off. You maintain these records. The site cannot change either subscription.
-- **Diary** → Read yesterday’s entry, then the follow-up about the pause between announcements. Add your own fictional message. A Diary grant would cover both the original entry and later messages.
-- **Settings** → Change the theme. The choice lives in this browser. Restarting the demo resets the fictional records and permissions, but the theme can persist.
+In **Radar**, the community station is looking for a minute of local sound. I invite twelve neighbors on a listening walk and put the date in **Schedule**. When the footbridge lift breaks, I record why we moved to the Glasshouse courtyard in **Threads**.
+
+Hermes can read that decision and the event time. The demo script matches the thread and event titles, then schedules a side gate check three days before the walk. Search Schedule for “side gate”. Other ideas in Radar stay there until you decide to make plans.
+
+## Movie night at home
+
+Search **Inventory** for “film night” and expand the projector. It has HDMI input and a 3.5 mm audio output. The laptop sleeve contains an HDMI cable. The speaker comes with an audio cable. You can put the three devices together tonight.
+
+The script checks those fictional models and ports before adding a test run to Schedule. A connected assistant could suggest combinations from specifications you enter. The site doesn’t detect or control your devices.
 
 ## Try changing assistants
 
-In **Agents**, create a new identity called “Morning reader”. Under **Permissions**, choose **All eligible entries in the window** and **Today**. Leave all optional fields off and deny writes. Save and open **View as**. Compare it with Hermes. You can do this before issuing any key.
+Create “Morning reader” in **Agents → New agent**. Grant it today’s Schedule only, turn off all optional fields and deny changes. Save and open **View as** before issuing a key. You should see today’s titles without next week’s train, the budget note or your diary.
 
-Look for the team meeting and recorder pickup. The train should be missing, as should the times and locations. Now open **Today’s activity**. An Owner preview doesn’t make an API call as Morning reader. You can inspect the view without giving a client access.
+For the records the site actually returned today, open **Agents → Today’s activity**. Permissions may have changed since an earlier request.
 
-[Back to Context Home](../README.md) · [Connect an assistant](agent-api.md)
+[Back to the project](../README.md) · [Connect an assistant](agent-api.md)

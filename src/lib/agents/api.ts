@@ -9,6 +9,7 @@ import {
   type Database,
   type Activity,
 } from "@/lib/agents/storage";
+import { sharedFiles, sharedAttachment, attachmentResponse } from "@/lib/private-files";
 import { collectionTitle } from "@/lib/agents/collections";
 import { readAllRadar, readAllSchedules, readSnapshot } from "@/lib/agents/full-reads";
 import { readRecords } from "@/lib/agents/records";
@@ -97,6 +98,21 @@ async function dispatch(
   const query = new URL(request.url).searchParams;
   check(path.length <= 3 && path.every((segment) => segment && !segment.includes("/")), 404, "not_found");
   const read = request.method === "GET" || request.method === "HEAD";
+  if (route === "files") {
+    check(read, 405, "method_not_allowed");
+    check(!query.size && path.length <= 2, 404, "not_found");
+    event.action = id ? "Read file" : "Read shared files";
+    if (!id) {
+      const items = await sharedFiles(db, agent);
+      event.item_count = items.length;
+      event.read_refs = items.map((item) => item.id);
+      return json({ items });
+    }
+    const file = await sharedAttachment(db, agent, id);
+    event.item_count = 1;
+    event.read_refs = [file.id];
+    return attachmentResponse(file);
+  }
   if (route === "snapshot") {
     check(!id, 404, "not_found");
     check(read, 405, "method_not_allowed");
@@ -148,6 +164,7 @@ async function dispatch(
     const agendaWindow = windowFor(agent);
     return json({
       schedule: agent.policy,
+      sharedFiles: agent.shared_files,
       modules: agent.module_access,
       ...(agent.policy.read === "all" ? { start: null, end: null, agendaWindow } : agendaWindow),
       expiresAt: agent.expires_at,
@@ -155,7 +172,7 @@ async function dispatch(
   }
   if (read && route === "openapi.json" && !id) {
     event.action = "Read API schema";
-    const { body, schemaHash } = scopedOpenApi(agent.policy, agent.module_access);
+    const { body, schemaHash } = scopedOpenApi(agent.policy, agent.module_access, agent.shared_files);
     return new Response(body, {
       headers: { ...privateHeaders, "Content-Type": "application/json", [schemaHashHeader]: schemaHash },
     });
@@ -239,7 +256,10 @@ export async function agentRequest(request: Request, path: string[]) {
         // A permitted snapshot can exceed the body budget. Keep the error
         // body unchanged and let paged fallback use the same discovery rule.
         if (path[0] === "snapshot" && event.result === "pagination_required") {
-          result.headers.set(schemaHashHeader, scopedOpenApi(agent.policy, agent.module_access).schemaHash);
+          result.headers.set(
+            schemaHashHeader,
+            scopedOpenApi(agent.policy, agent.module_access, agent.shared_files).schemaHash,
+          );
         }
       }
       if (request.method === "HEAD") {

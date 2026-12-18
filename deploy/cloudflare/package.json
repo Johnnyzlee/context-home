@@ -1,0 +1,11 @@
+{
+  "name": "context-home-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cf": "wrangler"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

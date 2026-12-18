@@ -1,9 +1,11 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { useState, useTransition } from "react";
 import { issueKey } from "@/app/(knowledge)/agents/actions";
 
 export function AgentKey({ id, revision, rotate }: { id: string; revision: number; rotate: boolean }) {
+  const tr = useTranslations();
   const [busy, start] = useTransition();
   const [key, setKey] = useState("");
   const [error, setError] = useState(false);
@@ -11,10 +13,11 @@ export function AgentKey({ id, revision, rotate }: { id: string; revision: numbe
   if (key)
     return (
       <div className="agent-stack" role="status">
-        <strong>Save your new key now</strong>
-        <p>It will disappear when you leave this page. Store it in the agent’s credential manager.</p>
+        <strong>{tr("Save your new key now")}</strong>
+        <p>{tr("It will disappear when you leave this page. Store it in the agent’s credential manager.")}</p>
         <input
-          aria-label="New API key"
+          data-issued-key=""
+          aria-label={tr("New API key")}
           value={key}
           readOnly
           autoComplete="off"
@@ -30,14 +33,14 @@ export function AgentKey({ id, revision, rotate }: { id: string; revision: numbe
                 setCopied(true);
               } catch {
                 setCopied(false);
-                document.querySelector<HTMLInputElement>('input[aria-label="New API key"]')?.select();
+                document.querySelector<HTMLInputElement>("input[data-issued-key]")?.select();
               }
             }}
           >
-            {copied ? "Copied" : "Copy key"}
+            {copied ? tr("Copied") : tr("Copy key")}
           </button>
           <a className="agent-button primary" href={"/agents/" + id + "?view=credentials"}>
-            Done
+            {tr("Done")}
           </a>
         </div>
       </div>
@@ -63,29 +66,34 @@ export function AgentKey({ id, revision, rotate }: { id: string; revision: numbe
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="revision" value={revision} />
       <label>
-        Key lifetime
+        {tr("Key lifetime")}
         <select name="lifetime" defaultValue="30">
           {[7, 30, 90, 365].map((n) => (
             <option key={n} value={n}>
-              {n} days
+              {n} {tr("days")}
             </option>
           ))}
-          <option value="never">Never expires</option>
+          <option value="never">{tr("Never expires")}</option>
         </select>
       </label>
-      <p>A key without an expiry works until you disable the agent, rotate the key or revoke access.</p>
+      <p>
+        {tr("A key without an expiry works until you disable the agent, rotate the key or revoke access.")}
+      </p>
       {rotate && (
         <label>
-          <input type="checkbox" name="confirm" required value="yes" /> Replace the current key immediately
+          <input type="checkbox" name="confirm" required value="yes" />{" "}
+          {tr("Replace the current key immediately")}
         </label>
       )}
       <div>
         <button className="agent-button primary" disabled={busy || error}>
-          {busy ? "Issuing…" : rotate ? "Rotate key" : "Generate key"}
+          {busy ? tr("Issuing…") : rotate ? tr("Rotate key") : tr("Generate key")}
         </button>
       </div>
       {error && (
-        <p role="alert">Could not confirm issuance. Reload and check the key status before retrying.</p>
+        <p role="alert">
+          {tr("Could not confirm issuance. Reload and check the key status before retrying.")}
+        </p>
       )}
     </form>
   );

@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/server";
 import Link from "next/link";
 import { ArrowUpRight, FileText, LockKeyhole } from "lucide-react";
 
@@ -30,6 +31,7 @@ type NoteCardProps = {
 };
 
 export function NoteCard({ note, href, compact = false }: NoteCardProps) {
+  const tr = useTranslations();
   return (
     <article className={`knowledge-card note-entry${compact ? " note-entry-compact" : ""}`}>
       <Link className="note-entry-link" href={href}>
@@ -42,7 +44,7 @@ export function NoteCard({ note, href, compact = false }: NoteCardProps) {
               <time dateTime={note.date}>{note.date}</time>
               <span className="access-badge access-badge-owner">
                 <LockKeyhole aria-hidden="true" />
-                Owner only
+                {tr("Owner only")}
               </span>
             </div>
             <h2>{note.title}</h2>

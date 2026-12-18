@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { useState, type ReactNode } from "react";
 import { saveProfile } from "@/app/(knowledge)/agents/actions";
@@ -13,6 +14,7 @@ const errors: Record<string, string> = {
 };
 
 export function AgentProfileForm({ children }: { children: ReactNode }) {
+  const tr = useTranslations();
   const [error, setError] = useState("");
   return (
     <form
@@ -42,11 +44,11 @@ export function AgentProfileForm({ children }: { children: ReactNode }) {
         <p role="alert">
           {Object.hasOwn(errors, error)
             ? errors[error]
-            : "Could not confirm the save. Review your input and try again."}
+            : tr("Could not confirm the save. Review your input and try again.")}
         </p>
       )}
       <div>
-        <button className="agent-button primary">Save profile</button>
+        <button className="agent-button primary">{tr("Save profile")}</button>
       </div>
     </form>
   );

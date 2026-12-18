@@ -1,25 +1,27 @@
 import "server-only";
+import { getTranslations } from "@/lib/i18n/server";
 import { ArrowRight, ArrowUpRight, Bot, CalendarDays, GitBranch, MapPin } from "lucide-react";
 import { latestThreadEvent, nextScheduleProposal } from "@/lib/home";
 
 export async function HomeContext() {
+  const tr = await getTranslations();
   const [thread, proposal] = await Promise.all([
     latestThreadEvent().catch(() => undefined),
     nextScheduleProposal().catch(() => undefined),
   ]);
   if (!thread && !proposal) return null;
   return (
-    <section className="home-context" aria-label="Recent work and requests">
+    <section className="home-context" aria-label={tr("Recent work and requests")}>
       {thread && (
         <article className="home-thread">
           <span className="home-label">
             <GitBranch aria-hidden="true" />
-            Latest thread update
+            {tr("Latest thread update")}
           </span>
           <h2>{thread.title}</h2>
           <p>{thread.excerpt}</p>
           <a href={`/threads/${thread.id}?event=${thread.event}`}>
-            Open thread <ArrowUpRight aria-hidden="true" />
+            {tr("Open thread")} <ArrowUpRight aria-hidden="true" />
           </a>
         </article>
       )}
@@ -28,13 +30,13 @@ export async function HomeContext() {
           <span className="home-label">
             <Bot aria-hidden="true" />
             {proposal.name}
-            <span>Awaiting approval</span>
+            <span>{tr("Awaiting approval")}</span>
           </span>
           <h2>{proposal.title}</h2>
           <p>
             <CalendarDays aria-hidden="true" />
             <time dateTime={proposal.date}>
-              {new Intl.DateTimeFormat("en-US", {
+              {new Intl.DateTimeFormat(tr.locale, {
                 weekday: "short",
                 month: "short",
                 day: "numeric",
@@ -50,7 +52,7 @@ export async function HomeContext() {
             </p>
           )}
           <a href={`/agents/${proposal.id}?view=approvals`}>
-            Review proposal <ArrowRight aria-hidden="true" />
+            {tr("Review proposal")} <ArrowRight aria-hidden="true" />
           </a>
         </article>
       )}

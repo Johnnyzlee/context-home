@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import {
   Children,
@@ -18,6 +19,7 @@ import { radarErrors, radarLimits } from "@/lib/radar-format";
 const subscribe = () => () => {};
 
 export function RadarDates({ children }: { children: ReactNode }) {
+  const tr = useTranslations();
   const existing = Children.toArray(children);
   const [rows, setRows] = useState(() => existing.map((_, index): number | string => index));
   const [blocked, setBlocked] = useState(false);
@@ -53,14 +55,16 @@ export function RadarDates({ children }: { children: ReactNode }) {
       <div ref={list} className="radar-dates">
         {rows.map((key, index) => (
           <fieldset key={key} className="radar-date-row" tabIndex={-1}>
-            <legend className="sr-only">Date {index + 1}</legend>
+            <legend className="sr-only">
+              {tr("Date")} {index + 1}
+            </legend>
             {typeof key === "number" ? existing[key] : <RadarDateFields id={key} />}
             <button
               type="button"
               className="diary-icon-button radar-remove"
               onClick={() => remove(index)}
-              aria-label={"Remove date " + (index + 1)}
-              title="Remove date"
+              aria-label={tr("Remove date") + " " + (index + 1)}
+              title={tr("Remove date")}
             >
               <X size={16} aria-hidden="true" />
             </button>
@@ -79,7 +83,7 @@ export function RadarDates({ children }: { children: ReactNode }) {
         disabled={rows.length >= radarLimits.dates}
         onClick={() => change([...rows, crypto.randomUUID()], rows.length)}
       >
-        <Plus size={15} aria-hidden="true" /> Add date
+        <Plus size={15} aria-hidden="true" /> {tr("Add date")}
       </button>
     </>
   );
@@ -103,6 +107,7 @@ export function RadarForm({
   children: ReactNode;
   cancel?: ReactNode;
 }) {
+  const tr = useTranslations();
   const ready = useSyncExternalStore(
     subscribe,
     () => true,
@@ -132,21 +137,21 @@ export function RadarForm({
     if (mode === "delete") data.set("confirm_delete", "yes");
     setError("");
     let focus: HTMLElement | null = null;
-    setBusy(mode === "delete" ? "Deleting…" : "Saving…");
+    setBusy(mode === "delete" ? tr("Deleting…") : tr("Saving…"));
     try {
       const result = await submitRadar(data);
       if (!("error" in result)) {
-        setBusy("Saved. Opening…");
+        setBusy(tr("Saved. Opening…"));
         window.location.assign(result.location);
         return;
       }
-      const message = radarErrors[result.error];
+      const message = tr(radarErrors[result.error]);
       if (result.dateIndex != null) {
         const row = form.querySelectorAll<HTMLElement>(".radar-date-row")[result.dateIndex];
         const extra = row?.querySelector("details");
         if (extra) extra.open = true;
         focus = row;
-        setError("Date " + (result.dateIndex + 1) + " · " + message);
+        setError(tr("Date") + " " + (result.dateIndex + 1) + " · " + message);
       } else {
         setError(message);
       }
@@ -164,7 +169,7 @@ export function RadarForm({
       <div className={editing ? "schedule-save" : "wallet-actions"}>
         {error && (
           <p role="alert" className="schedule-error" ref={failure} tabIndex={-1}>
-            {error}
+            {tr(error)}
           </p>
         )}
         {cancel}
@@ -174,23 +179,23 @@ export function RadarForm({
           className={"diary-button diary-button-" + (editing ? "primary" : "secondary")}
         >
           {!editing && <Icon size={14} aria-hidden="true" />}
-          <span aria-live="polite">{busy || buttons[mode]}</span>
+          <span aria-live="polite">{busy || tr(buttons[mode])}</span>
         </button>
       </div>
       {mode === "delete" && (
         <dialog className="quant-dialog" ref={dialog} aria-labelledby={title}>
-          <h2 id={title}>Delete this Radar item?</h2>
-          <p className="diary-field-help">All dates, links and notes will be permanently removed.</p>
+          <h2 id={title}>{tr("Delete this Radar item?")}</h2>
+          <p className="diary-field-help">{tr("All dates, links and notes will be permanently removed.")}</p>
           <div className="wallet-actions">
             <button
               className="diary-button diary-button-secondary"
               type="button"
               onClick={() => dialog.current?.close()}
             >
-              Cancel deletion
+              {tr("Cancel deletion")}
             </button>
             <button className="diary-button diary-button-primary" type="submit" name="confirm_delete">
-              Delete permanently
+              {tr("Delete permanently")}
             </button>
           </div>
         </dialog>

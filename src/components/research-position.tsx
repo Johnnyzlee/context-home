@@ -1,17 +1,10 @@
 import "server-only";
+import { useTranslations } from "@/lib/i18n/server";
 import { PositionMarkdown } from "@/components/position-markdown";
-import {
-  positionStatuses,
-  positionTracks,
-  quantLang,
-} from "@/lib/quant-format";
+import { positionStatuses, positionTracks, quantLang } from "@/lib/quant-format";
 import type { ResearchPosition } from "@/lib/company-research-store";
 import { QuantDialog, QuantSubmit } from "@/components/quant-controls";
-import {
-  QuantLink,
-  QuantText,
-  type ResearchActions,
-} from "@/components/quant-ui";
+import { QuantLink, QuantText, type ResearchActions } from "@/components/quant-ui";
 
 type Context = { actions: ResearchActions; companyId: string; back: string };
 function PositionEditor({
@@ -20,7 +13,8 @@ function PositionEditor({
   companyId,
   position: p,
 }: Context & { position?: ResearchPosition }) {
-  const label = p ? "Edit position" : "Add position";
+  const tr = useTranslations();
+  const label = p ? tr("Edit position") : tr("Add position");
   return (
     <QuantDialog label={label} trigger={label}>
       <form className="diary-form quant-form" action={actions.formAction}>
@@ -35,60 +29,51 @@ function PositionEditor({
           </>
         )}
         <label className="diary-field">
-          <span>Position title *</span>
-          <input
-            name="title"
-            required
-            maxLength={180}
-            defaultValue={p?.title}
-          />
+          <span>{tr("Position title *")}</span>
+          <input name="title" required maxLength={180} defaultValue={p?.title} />
         </label>
         <div className="quant-form-grid">
           <label className="diary-field">
-            <span>Job type *</span>
+            <span>{tr("Job type *")}</span>
             <select required name="track" defaultValue={p?.track || ""}>
-              <option value="">Select job type</option>
+              <option value="">{tr("Select job type")}</option>
               {Object.entries(positionTracks).map(([key, name]) => (
                 <option key={key} value={key}>
-                  {name}
+                  {tr(name)}
                 </option>
               ))}
             </select>
           </label>
           <label className="diary-field">
-            <span>Start year</span>
+            <span>{tr("Start year")}</span>
             <input
               name="start_year"
               type="number"
               min="1900"
               max="2100"
-              placeholder="Leave blank if unknown"
+              placeholder={tr("Leave blank if unknown")}
               defaultValue={p?.start_year ?? ""}
             />
           </label>
           <label className="diary-field">
-            <span>Locations (comma-separated)</span>
-            <input
-              name="locations"
-              maxLength={2020}
-              defaultValue={p?.locations.join(", ")}
-            />
+            <span>{tr("Locations (comma-separated)")}</span>
+            <input name="locations" maxLength={2020} defaultValue={p?.locations.join(", ")} />
           </label>
           <label className="diary-field">
-            <span>Listing status</span>
+            <span>{tr("Listing status")}</span>
             <select name="status" defaultValue={p?.status || "check"}>
               {Object.entries(positionStatuses).map(([key, name]) => (
                 <option key={key} value={key}>
-                  {name}
+                  {tr(name)}
                 </option>
               ))}
             </select>
           </label>
         </div>
         <label className="diary-field">
-          <span>Requirements and dates</span>
+          <span>{tr("Requirements and dates")}</span>
           <textarea
-            placeholder="Summarize the duration and main requirements in one or two sentences."
+            placeholder={tr("Summarize the duration and main requirements in one or two sentences.")}
             name="eligibility"
             rows={2}
             maxLength={500}
@@ -97,59 +82,53 @@ function PositionEditor({
           />
         </label>
         <label className="diary-field">
-          <span>Responsibilities</span>
+          <span>{tr("Responsibilities")}</span>
           <textarea
             name="notes"
             rows={10}
             maxLength={10000}
             dir="auto"
             defaultValue={p?.notes}
-            placeholder="Describe the tasks and what the team uses the results for."
+            placeholder={tr("Describe the tasks and what the team uses the results for.")}
           />
         </label>
         <label className="diary-field">
-          <span>About this role</span>
+          <span>{tr("About this role")}</span>
           <textarea
             name="about"
             rows={10}
             maxLength={10000}
             dir="auto"
             defaultValue={p?.about}
-            placeholder="Add team background, past projects or interview details. Use Markdown for headings and links."
+            placeholder={tr(
+              "Add team background, past projects or interview details. Use Markdown for headings and links.",
+            )}
           />
         </label>
         <label className="diary-field">
-          <span>Application URL</span>
-          <input
-            type="url"
-            name="apply_url"
-            maxLength={2000}
-            defaultValue={p?.apply_url}
-          />
+          <span>{tr("Application URL")}</span>
+          <input type="url" name="apply_url" maxLength={2000} defaultValue={p?.apply_url} />
         </label>
         <label className="diary-field">
-          <span>How to apply</span>
+          <span>{tr("How to apply")}</span>
           <textarea
             name="apply_method"
             rows={2}
             maxLength={500}
             dir="auto"
             defaultValue={p?.apply_method}
-            placeholder="Include the email address and subject or a link such as [Apply online](https://…)."
+            placeholder={tr(
+              "Include the email address and subject or a link such as [Apply online](https://…).",
+            )}
           />
         </label>
         <div className="quant-form-grid">
           <label className="diary-field">
-            <span>Source URL</span>
-            <input
-              type="url"
-              name="source_url"
-              maxLength={2000}
-              defaultValue={p?.source_url}
-            />
+            <span>{tr("Source URL")}</span>
+            <input type="url" name="source_url" maxLength={2000} defaultValue={p?.source_url} />
           </label>
           <label className="diary-field">
-            <span>Last checked</span>
+            <span>{tr("Last checked")}</span>
             <input
               type="date"
               name="checked_on"
@@ -159,7 +138,7 @@ function PositionEditor({
             />
           </label>
         </div>
-        <QuantSubmit action={actions.submitAction} label="Save position" />
+        <QuantSubmit action={actions.submitAction} label={tr("Save position")} />
       </form>
     </QuantDialog>
   );
@@ -174,30 +153,32 @@ export function PositionRow({
   context?: Context;
   href?: string;
 }) {
+  const tr = useTranslations();
   const inactive = p.status === "closed" || p.status === "watch";
-  const separateSource = p.source_url && p.source_url !== p.apply_url &&
-    ![p.notes, p.about, p.apply_method].some(text => text?.includes(`(${p.source_url})`));
+  const separateSource =
+    p.source_url &&
+    p.source_url !== p.apply_url &&
+    ![p.notes, p.about, p.apply_method].some((text) => text?.includes(`(${p.source_url})`));
   return (
     <article id={`position-${p.id}`} className="position-row">
       <div className="position-grid">
-        <h3 lang={quantLang(p.title)}>
-          {href ? <a href={href}>{p.title}</a> : p.title}
-        </h3>
+        <h3 lang={quantLang(p.title)}>{href ? <a href={href}>{p.title}</a> : p.title}</h3>
         {p.apply_url && (!inactive || !p.apply_method) && (
           <div className="position-apply">
-            <QuantLink href={p.apply_url} label={inactive ? "Listing" : "Apply"} />
+            <QuantLink href={p.apply_url} label={inactive ? tr("Listing") : tr("Apply")} />
           </div>
         )}
         <div className="position-meta">
           {p.locations.length > 0 && (
-            <span className="position-place"><QuantText value={p.locations.join(" · ")} /></span>
+            <span className="position-place">
+              <QuantText value={p.locations.join(" · ")} />
+            </span>
           )}
           <span className="position-track">
-            {p.start_year ? `${p.start_year} · ` : ""}{positionTracks[p.track]}
+            {p.start_year ? `${p.start_year} · ` : ""}
+            {tr(positionTracks[p.track])}
           </span>
-          {p.status !== "listed" && (
-            <span className="position-status">{positionStatuses[p.status]}</span>
-          )}
+          {p.status !== "listed" && <span className="position-status">{tr(positionStatuses[p.status])}</span>}
         </div>
       </div>
       {p.eligibility && (
@@ -207,28 +188,36 @@ export function PositionRow({
       )}
       {p.apply_method && (
         <div id={`instructions-${p.id}`} className="position-method">
-          <strong>{p.status === "closed" ? "Listing" : p.status === "watch" ? "Availability" : "How to apply"}</strong>
+          <strong>
+            {p.status === "closed"
+              ? tr("Listing")
+              : p.status === "watch"
+                ? tr("Availability")
+                : tr("How to apply")}
+          </strong>
           <PositionMarkdown value={p.apply_method} />
         </div>
       )}
       {p.notes?.trim() && (
         <details className="position-responsibilities">
-          <summary>Responsibilities</summary>
+          <summary>{tr("Responsibilities")}</summary>
           <PositionMarkdown value={p.notes} />
         </details>
       )}
       {p.about?.trim() && (
         <details className="position-responsibilities">
-          <summary>About this role</summary>
+          <summary>{tr("About this role")}</summary>
           <PositionMarkdown value={p.about} />
         </details>
       )}
       <div className="position-footer">
         {(separateSource || (context && p.checked_on)) && (
           <div className="quant-links">
-            {separateSource && <QuantLink href={p.source_url} label="Source" />}
+            {separateSource && <QuantLink href={p.source_url} label={tr("Source")} />}
             {context && p.checked_on && (
-              <span>Checked <time dateTime={p.checked_on}>{p.checked_on}</time></span>
+              <span>
+                {tr("Checked")} <time dateTime={p.checked_on}>{p.checked_on}</time>
+              </span>
             )}
           </div>
         )}
@@ -237,19 +226,11 @@ export function PositionRow({
             <PositionEditor {...context} position={p} />
             <form action={context.actions.formAction}>
               <input type="hidden" name="operation" value="delete-position" />
-              <input
-                type="hidden"
-                name="company_id"
-                value={context.companyId}
-              />
+              <input type="hidden" name="company_id" value={context.companyId} />
               <input type="hidden" name="id" value={p.id} />
               <input type="hidden" name="revision" value={p.revision} />
               <input type="hidden" name="back" value={context.back} />
-              <QuantSubmit
-                action={context.actions.submitAction}
-                label="Delete position"
-                confirm
-              />
+              <QuantSubmit action={context.actions.submitAction} label={tr("Delete position")} confirm />
             </form>
           </div>
         )}
@@ -258,22 +239,21 @@ export function PositionRow({
   );
 }
 
-export function CompanyPositions({
-  positions,
-  ...context
-}: Context & { positions: ResearchPosition[] }) {
+export function CompanyPositions({ positions, ...context }: Context & { positions: ResearchPosition[] }) {
+  const tr = useTranslations();
   return (
     <section id="positions" className="position-group">
       <div className="position-heading">
-        <h2>Positions ({positions.length})</h2>
+        <h2>
+          {tr("Positions (")}
+          {positions.length})
+        </h2>
         <PositionEditor {...context} />
       </div>
       {positions.map((p) => (
         <PositionRow key={p.id} position={p} context={context} />
       ))}
-      {!positions.length && (
-        <p className="quant-help">No positions recorded yet.</p>
-      )}
+      {!positions.length && <p className="quant-help">{tr("No positions recorded yet.")}</p>}
     </section>
   );
 }

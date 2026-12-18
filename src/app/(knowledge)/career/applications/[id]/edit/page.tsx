@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import { ApplicationDetailsFields } from "@/components/application-details-fields";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth-server";
@@ -7,6 +8,7 @@ import { CareerProgressFields } from "@/components/career-progress-fields";
 import { ProgressSubmit } from "@/components/career-progress-controls";
 
 export default async function EditApplication({ params }: { params: Promise<{ id: string }> }) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { id } = await params;
   let data;
@@ -16,7 +18,7 @@ export default async function EditApplication({ params }: { params: Promise<{ id
     if (e instanceof ProgressError && ["not-found", "invalid-input"].includes(e.code)) notFound();
     return (
       <p role="alert" className="notice-banner">
-        Application progress is unavailable. Reload to try again.
+        {tr("Application progress is unavailable. Reload to try again.")}
       </p>
     );
   }
@@ -24,11 +26,11 @@ export default async function EditApplication({ params }: { params: Promise<{ id
   return (
     <div className="page-stack planning-page">
       <a href="/career" className="text-link">
-        ← Career
+        {tr("← Career")}
       </a>
       <header className="page-heading">
         <div>
-          <h1>Edit application</h1>
+          <h1>{tr("Edit application")}</h1>
           <p>
             <PlanningText>{opportunity.organization}</PlanningText> ·{" "}
             <PlanningText>{opportunity.role}</PlanningText>
@@ -43,12 +45,17 @@ export default async function EditApplication({ params }: { params: Promise<{ id
           <ApplicationDetailsFields details={opportunity} passed={data.passed} />
           <CareerProgressFields progress={progress} />
           <div className="quant-actions">
-            <ProgressSubmit deleteProof={deleteProof}><strong><PlanningText>{opportunity.organization}</PlanningText> · <PlanningText>{opportunity.role}</PlanningText></strong></ProgressSubmit>
+            <ProgressSubmit deleteProof={deleteProof}>
+              <strong>
+                <PlanningText>{opportunity.organization}</PlanningText> ·{" "}
+                <PlanningText>{opportunity.role}</PlanningText>
+              </strong>
+            </ProgressSubmit>
             <a className="text-link" href={`/career#career-opportunity-${id}`}>
-              Cancel
+              {tr("Cancel")}
             </a>
           </div>
-          <noscript>Enable JavaScript to save changes.</noscript>
+          <noscript>{tr("Enable JavaScript to save changes.")}</noscript>
         </form>
       </section>
     </div>

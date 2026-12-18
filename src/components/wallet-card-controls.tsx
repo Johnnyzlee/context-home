@@ -1,7 +1,14 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { beginSubmission } from "@/lib/form-submission";
-import { billingCycleDates, billingCycleValues, dueCycleDate, dueCycleValues, type BillingCycle } from "@/lib/wallet-billing-cycle";
+import {
+  billingCycleDates,
+  billingCycleValues,
+  dueCycleDate,
+  dueCycleValues,
+  type BillingCycle,
+} from "@/lib/wallet-billing-cycle";
 import { billMonthFromInput } from "@/lib/wallet-bill-view";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { billFieldErrors, type BillFieldErrors } from "@/lib/wallet-card-format";
@@ -19,6 +26,7 @@ export function CardSubmit({
   markPaid?: boolean;
   standaloneBenefit?: boolean;
 }) {
+  const tr = useTranslations();
   const button = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
     resolve = useRef<((answer: boolean) => void) | null>(null),
@@ -42,30 +50,50 @@ export function CardSubmit({
     const form = button.current?.form;
     if (!form) return;
     const validity = form.querySelector<HTMLSelectElement>('[name="validity"]'),
-      registration = form.querySelector<HTMLSelectElement>(
-        '[name="registration"]',
-      );
+      registration = form.querySelector<HTMLSelectElement>('[name="registration"]');
     const syncCycle = () => {
       const mode = form.querySelector<HTMLSelectElement>('[name="date_mode"]');
       const automatic = mode?.value === "cycle";
       let dates: ReturnType<typeof billingCycleDates> | undefined;
       if (automatic) {
-        const values = Object.fromEntries(new FormData(form)) as Record<string,string>;
-        const cycle = Object.fromEntries(["period_start_day", "period_end_day", "period_end_month_offset", "usual_statement_day", "statement_month_offset"].map(name => [name, Number(values[`cycle_${name}`])])) as BillingCycle;
-        try { dates = billingCycleDates(billMonthFromInput(values),cycle); } catch { dates = undefined; }
+        const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
+        const cycle = Object.fromEntries(
+          [
+            "period_start_day",
+            "period_end_day",
+            "period_end_month_offset",
+            "usual_statement_day",
+            "statement_month_offset",
+          ].map((name) => [name, Number(values[`cycle_${name}`])]),
+        ) as BillingCycle;
+        try {
+          dates = billingCycleDates(billMonthFromInput(values), cycle);
+        } catch {
+          dates = undefined;
+        }
       }
       const dueMode = form.querySelector<HTMLSelectElement>('[name="due_date_mode"]');
       const due = form.querySelector<HTMLInputElement>('[name="due_on"]');
       if (dueMode && due) {
         due.readOnly = dueMode.value === "cycle";
         if (due.readOnly) {
-          const values = Object.fromEntries(new FormData(form)) as Record<string,string>;
-          try { due.value = dueCycleDate(billMonthFromInput(values), {usual_due_day:Number(values.cycle_usual_due_day),due_month_offset:Number(values.cycle_due_month_offset)}); } catch { due.value = ""; }
+          const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
+          try {
+            due.value = dueCycleDate(billMonthFromInput(values), {
+              usual_due_day: Number(values.cycle_usual_due_day),
+              due_month_offset: Number(values.cycle_due_month_offset),
+            });
+          } catch {
+            due.value = "";
+          }
         }
       }
       for (const name of ["period_starts_on", "period_ends_on", "issued_on"] as const) {
         const field = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
-        if (field) { field.readOnly = automatic; if (automatic) field.value = dates?.[name] ?? ""; }
+        if (field) {
+          field.readOnly = automatic;
+          if (automatic) field.value = dates?.[name] ?? "";
+        }
       }
     };
     const sync = () => {
@@ -88,13 +116,17 @@ export function CardSubmit({
     };
     sync();
     const isBill = form.querySelector<HTMLInputElement>('[name="operation"]')?.value === "save-bill";
-    let attempted = false, monthTouched = false;
+    let attempted = false,
+      monthTouched = false;
     const validateBill = (): BillFieldErrors => {
       const values: Record<string, string> = {};
       for (const [name, value] of new FormData(form)) if (typeof value === "string") values[name] = value;
       const errors = billFieldErrors(values);
       for (const field of form.querySelectorAll<HTMLInputElement>('input[type="date"]')) {
-        if (field.validity.badInput) errors[field.name as keyof BillFieldErrors] = "Enter a complete, valid date including day, month and year.";
+        if (field.validity.badInput)
+          errors[field.name as keyof BillFieldErrors] = tr(
+            "Enter a complete, valid date including day, month and year.",
+          );
       }
       return errors;
     };
@@ -106,9 +138,15 @@ export function CardSubmit({
         const message = errors[name];
         slot.textContent = message ?? "";
         slot.hidden = !message;
-        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
-          if (message) { field.setAttribute("aria-invalid", "true"); first ??= field; }
-          else field.removeAttribute("aria-invalid");
+        if (
+          field instanceof HTMLInputElement ||
+          field instanceof HTMLTextAreaElement ||
+          field instanceof HTMLSelectElement
+        ) {
+          if (message) {
+            field.setAttribute("aria-invalid", "true");
+            first ??= field;
+          } else field.removeAttribute("aria-invalid");
         }
       }
       if (focus) first?.focus();
@@ -129,14 +167,27 @@ export function CardSubmit({
       event.preventDefault();
       if (busy.current) return;
       if (kind === "card" && !deleting) {
-        try { const values = Object.fromEntries(new FormData(form)) as Record<string,string>; billingCycleValues(values); dueCycleValues(values); }
-        catch { setError("Complete all five statement-cycle fields, or clear the cycle. A due-month rule needs a repayment day. Use days 1–31 and keep the spending end, statement and due date in chronological order."); return; }
+        try {
+          const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
+          billingCycleValues(values);
+          dueCycleValues(values);
+        } catch {
+          setError(
+            tr(
+              "Complete all five statement-cycle fields, or clear the cycle. A due-month rule needs a repayment day. Use days 1–31 and keep the spending end, statement and due date in chronological order.",
+            ),
+          );
+          return;
+        }
       }
       if (isBill) {
         attempted = true;
         const errors = validateBill();
         showBillErrors(errors, true);
-        if (Object.keys(errors).length) { setError(""); return; }
+        if (Object.keys(errors).length) {
+          setError("");
+          return;
+        }
       }
       busy.current = true;
       if (deleting) {
@@ -163,22 +214,36 @@ export function CardSubmit({
               setNavigating(true);
               window.location.assign(result.location);
             }
-          }
-          else if (result.fieldErrors) { setError(""); showBillErrors(result.fieldErrors, true); }
-          else
+          } else if (result.fieldErrors) {
+            setError("");
+            showBillErrors(result.fieldErrors, true);
+          } else
             setError(
               result.error === "conflict"
-                ? standaloneBenefit ? "This benefit or linked account changed. Refresh before retrying." : "This credit account or a related record changed. Refresh before retrying. A bill with repayments must keep its currency, and a card with bills must stay a credit card or credit account."
+                ? standaloneBenefit
+                  ? tr("This benefit or linked account changed. Refresh before retrying.")
+                  : tr(
+                      "This credit account or a related record changed. Refresh before retrying. A bill with repayments must keep its currency, and a card with bills must stay a credit card or credit account.",
+                    )
                 : result.error === "invalid-input"
-                  ? "Check required fields, dates, currency and amounts. Your input is still here."
-                  : "We couldn’t confirm the change. Your input is still here. Check the list before retrying.",
+                  ? tr("Check required fields, dates, currency and amounts. Your input is still here.")
+                  : tr(
+                      "We couldn’t confirm the change. Your input is still here. Check the list before retrying.",
+                    ),
             );
         } catch {
           setError(
-            leaving ? "Saved. Reopen Wallet to see your changes." : "We couldn’t confirm the change. Your input is still here. Check the list before retrying.",
+            leaving
+              ? tr("Saved. Reopen Wallet to see your changes.")
+              : tr(
+                  "We couldn’t confirm the change. Your input is still here. Check the list before retrying.",
+                ),
           );
         } finally {
-          if (!leaving) { unlock(); busy.current = false; }
+          if (!leaving) {
+            unlock();
+            busy.current = false;
+          }
         }
       });
     };
@@ -194,7 +259,7 @@ export function CardSubmit({
       form.removeEventListener("submit", submit);
       resolve.current?.(false);
     };
-  }, [deleting, kind, markPaid, standaloneBenefit, repaymentRecorded]);
+  }, [tr, deleting, kind, markPaid, standaloneBenefit, repaymentRecorded]);
   return (
     <div className="wallet-submit">
       {deleting ? (
@@ -207,15 +272,21 @@ export function CardSubmit({
             answer(false);
           }}
         >
-          <h2 id={titleId}>Delete this {kind === "card" ? "credit account" : kind}?</h2>
+          <h2 id={titleId}>
+            {tr("Delete this")} {kind === "card" ? tr("credit account") : tr(kind)}?
+          </h2>
           <p className="diary-field-help">
             {kind === "card"
-              ? "This permanently removes this credit account, its bills and repayments. Linked benefits remain in Benefits & Offers without this account association. It does not close the bank account or cancel the card."
+              ? tr(
+                  "This permanently removes this credit account, its bills and repayments. Linked benefits remain in Benefits & Offers without this account association. It does not close the bank account or cancel the card.",
+                )
               : kind === "bill"
-                ? "This permanently removes this bill and its repayments."
+                ? tr("This permanently removes this bill and its repayments.")
                 : kind === "repayment"
-                  ? "This removes the recorded repayment and recalculates the bill's remaining amount. It does not reverse a bank payment."
-                  : "This permanently removes this benefit record."}
+                  ? tr(
+                      "This removes the recorded repayment and recalculates the bill's remaining amount. It does not reverse a bank payment.",
+                    )
+                  : tr("This permanently removes this benefit record.")}
           </p>
           <div className="wallet-actions">
             <button
@@ -223,26 +294,17 @@ export function CardSubmit({
               type="button"
               onClick={() => answer(false)}
             >
-              Cancel deletion
+              {tr("Cancel deletion")}
             </button>
-            <button
-              className="diary-button diary-button-primary"
-              type="button"
-              onClick={() => answer(true)}
-            >
-              Delete permanently
+            <button className="diary-button diary-button-primary" type="button" onClick={() => answer(true)}>
+              {tr("Delete permanently")}
             </button>
           </div>
         </dialog>
       ) : null}
       {error ? (
-        <p
-          className="diary-inline-error"
-          role="alert"
-          tabIndex={-1}
-          ref={errorRef}
-        >
-          {error}
+        <p className="diary-inline-error" role="alert" tabIndex={-1} ref={errorRef}>
+          {tr(error)}
         </p>
       ) : null}
       <button
@@ -251,13 +313,25 @@ export function CardSubmit({
         type="submit"
         disabled={!ready || pending || navigating}
         aria-busy={pending || navigating}
-        title={markPaid ? "Record the outstanding amount as paid today (Hong Kong date)." : undefined}
+        title={markPaid ? tr("Record the outstanding amount as paid today (Hong Kong date).") : undefined}
       >
-        {navigating ? "Saved. Opening…" : pending ? "Saving…" : deleting ? "Delete" : markPaid ? "Mark as paid" : `Save ${kind === "card" ? "credit account" : kind}`}
+        {navigating
+          ? tr("Saved. Opening…")
+          : pending
+            ? tr("Saving…")
+            : deleting
+              ? tr("Delete")
+              : markPaid
+                ? tr("Mark as paid")
+                : tr("Save") + (tr.zh ? "" : " ") + (kind === "card" ? tr("credit account") : tr(kind))}
       </button>
-      {navigating ? <p className="diary-field-help" role="status">Saved. Opening the updated page…</p> : null}
+      {navigating ? (
+        <p className="diary-field-help" role="status">
+          {tr("Saved. Opening the updated page…")}
+        </p>
+      ) : null}
       <noscript>
-        <p>Enable JavaScript to save changes and confirm deletion.</p>
+        <p>{tr("Enable JavaScript to save changes and confirm deletion.")}</p>
       </noscript>
     </div>
   );

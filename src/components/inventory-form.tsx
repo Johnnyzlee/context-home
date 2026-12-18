@@ -1,6 +1,15 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { submitInventory } from "@/app/(knowledge)/inventory/actions";
 import { beginSubmission } from "@/lib/form-submission";
@@ -14,19 +23,30 @@ const errors = {
 };
 
 // Only the controls are interactive. The server renders all fields and return links.
-export function InventoryForm({ mode, children, cancel }: {
+export function InventoryForm({
+  mode,
+  children,
+  cancel,
+}: {
   mode: "create" | "edit" | "delete";
   children: ReactNode;
   cancel?: ReactNode;
 }) {
+  const tr = useTranslations();
   const title = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const failure = useRef<HTMLParagraphElement>(null);
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const deleting = mode === "delete";
-  useEffect(() => { if (error) failure.current?.focus(); }, [error]);
+  useEffect(() => {
+    if (error) failure.current?.focus();
+  }, [error]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,11 +62,11 @@ export function InventoryForm({ mode, children, cancel }: {
     if (deleting) data.set("confirm_delete", "yes");
     if (button?.getAttribute("name") === "another") data.set("another", "yes");
     setError("");
-    setBusy(deleting ? "Deleting…" : "Saving…");
+    setBusy(deleting ? tr("Deleting…") : tr("Saving…"));
     try {
       const result = await submitInventory(data);
       if (result.location) {
-        setBusy("Saved. Opening…");
+        setBusy(tr("Saved. Opening…"));
         window.location.assign(result.location);
         return;
       }
@@ -61,35 +81,55 @@ export function InventoryForm({ mode, children, cancel }: {
   return (
     <form method="post" onSubmit={submit} className={deleting ? "wallet-submit" : "diary-form wallet-form"}>
       {children}
-      {error && <p className="diary-inline-error" role="alert" ref={failure} tabIndex={-1}>{error}</p>}
+      {error && (
+        <p className="diary-inline-error" role="alert" ref={failure} tabIndex={-1}>
+          {tr(error)}
+        </p>
+      )}
       <div className="wallet-actions">
-        <button type="submit" disabled={!ready || !!busy}
-          className={deleting ? "diary-button diary-button-secondary" : "diary-button diary-button-primary"}>
+        <button
+          type="submit"
+          disabled={!ready || !!busy}
+          className={deleting ? "diary-button diary-button-secondary" : "diary-button diary-button-primary"}
+        >
           {deleting && <Trash2 size={14} aria-hidden="true" />}
-          <span aria-live="polite">{busy || (deleting ? "Delete" : mode === "edit" ? "Save changes" : "Save item")}</span>
+          <span aria-live="polite">
+            {busy || (deleting ? tr("Delete") : mode === "edit" ? tr("Save changes") : tr("Save item"))}
+          </span>
         </button>
         {mode === "create" && (
-          <button className="diary-button diary-button-secondary" type="submit" name="another" disabled={!ready || !!busy}>
-            <Plus size={15} aria-hidden="true" /> Save and add another
+          <button
+            className="diary-button diary-button-secondary"
+            type="submit"
+            name="another"
+            disabled={!ready || !!busy}
+          >
+            <Plus size={15} aria-hidden="true" /> {tr("Save and add another")}
           </button>
         )}
         {!busy && cancel}
       </div>
       {deleting && (
         <dialog className="quant-dialog" aria-labelledby={title} ref={dialog}>
-          <h2 id={title}>Delete this item?</h2>
-          <p className="diary-field-help">This permanently removes the item and its details from Inventory.</p>
+          <h2 id={title}>{tr("Delete this item?")}</h2>
+          <p className="diary-field-help">
+            {tr("This permanently removes the item and its details from Inventory.")}
+          </p>
           <div className="wallet-actions">
-            <button type="button" className="diary-button diary-button-secondary" onClick={() => dialog.current?.close()}>
-              Cancel deletion
+            <button
+              type="button"
+              className="diary-button diary-button-secondary"
+              onClick={() => dialog.current?.close()}
+            >
+              {tr("Cancel deletion")}
             </button>
             <button type="submit" name="confirm_delete" className="diary-button diary-button-primary">
-              Delete permanently
+              {tr("Delete permanently")}
             </button>
           </div>
         </dialog>
       )}
-      <noscript>Enable JavaScript to save or delete items.</noscript>
+      <noscript>{tr("Enable JavaScript to save or delete items.")}</noscript>
     </form>
   );
 }

@@ -22,7 +22,7 @@ export const threadOrderLabels = {
 export type ThreadOrder = keyof typeof threadOrderLabels;
 export function threadOrder(value?: string): ThreadOrder {
   if (value === "oldest") return "date-asc";
-  return value && Object.hasOwn(threadOrderLabels, value) ? value as ThreadOrder : "date-desc";
+  return value && Object.hasOwn(threadOrderLabels, value) ? (value as ThreadOrder) : "date-desc";
 }
 
 export function isThreadStatus(value: string): value is ThreadStatus {
@@ -37,10 +37,14 @@ export function isThreadId(value: string) {
 export function threadDate(value: string) {
   return isIsoCalendarDate(value) && value >= "1900-01-01" && value <= "2100-12-31";
 }
-export function threadTimestamp(value: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Hong_Kong", day: "2-digit", month: "short", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
+export function threadTimestamp(value: string, locale = "en-GB") {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "Asia/Hong_Kong",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(value));
 }
 export function positivePage(value: string | undefined) {
@@ -55,7 +59,8 @@ export function threadIndexLocation(value: string) {
   const query = new URLSearchParams();
   if (source.get("filter") === "1") {
     query.set("filter", "1");
-    for (const tag of [...new Set(source.getAll("tag"))].filter(isThreadId).slice(0, 200)) query.append("tag", tag);
+    for (const tag of [...new Set(source.getAll("tag"))].filter(isThreadId).slice(0, 200))
+      query.append("tag", tag);
     if (source.get("untagged") === "1") query.set("untagged", "1");
   }
   const state = source.get("state");

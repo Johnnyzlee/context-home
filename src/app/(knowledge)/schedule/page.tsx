@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import { CalendarClock, CalendarDays, DatabaseZap, Plus, Repeat2, Search } from "lucide-react";
 import { PageHeading, SectionHeading } from "@/components/knowledge-ui";
 import { ScheduleActions } from "@/components/schedule-completion-control";
@@ -12,6 +13,7 @@ export default async function SchedulePage({
 }: {
   searchParams: Promise<{ q?: string; error?: string; deleted?: string }>;
 }) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { q, error, deleted } = await searchParams;
   const search = typeof q === "string" ? q.trim().slice(0, 500) : "";
@@ -21,15 +23,15 @@ export default async function SchedulePage({
     return (
       <div className="page-stack">
         <PageHeading
-          eyebrow="PERSONAL PLANNING"
-          title="Schedule"
-          description="One-off plans and weekly commitments."
+          eyebrow={tr("PERSONAL PLANNING")}
+          title={tr("Schedule")}
+          description={tr("One-off plans and weekly commitments.")}
         />
         <div className="notice-banner" role="alert">
           <DatabaseZap />
           <div>
-            <strong>Schedule unavailable</strong>
-            <span>Saved entries cannot be loaded. Try again later.</span>
+            <strong>{tr("Schedule unavailable")}</strong>
+            <span>{tr("Saved entries cannot be loaded. Try again later.")}</span>
           </div>
         </div>
       </div>
@@ -37,10 +39,10 @@ export default async function SchedulePage({
   const { upcomingEntries, pendingEntries, activeRecurringEntries, pastEntries, pastRecurringEntries } = view;
   const monthGroups = groupUpcomingScheduleEntries(upcomingEntries, now);
   const pastGroups = [
-    { kind: "one-off", title: "One-off commitments", entries: pastEntries, listClass: "schedule-list" },
+    { kind: "one-off", title: tr("One-off commitments"), entries: pastEntries, listClass: "schedule-list" },
     {
       kind: "recurring",
-      title: "Recurring commitments",
+      title: tr("Recurring commitments"),
       entries: pastRecurringEntries,
       listClass: "recurring-schedule-grid",
     },
@@ -70,19 +72,24 @@ export default async function SchedulePage({
         completionControl={actions}
       />
     ) : (
-      <ScheduleEntryCard key={entry.id} entry={entry} headingLevel={headingLevel} completionControl={actions} />
+      <ScheduleEntryCard
+        key={entry.id}
+        entry={entry}
+        headingLevel={headingLevel}
+        completionControl={actions}
+      />
     );
   }
   return (
     <div className="page-stack schedule-page">
       <PageHeading
-        eyebrow="PERSONAL PLANNING"
-        title="Schedule"
-        description="One-off plans, pending dates and weekly commitments."
+        eyebrow={tr("PERSONAL PLANNING")}
+        title={tr("Schedule")}
+        description={tr("One-off plans, pending dates and weekly commitments.")}
         actions={
           <a className="diary-button diary-button-primary" href="/schedule/new">
             <Plus size={16} />
-            Add schedule
+            {tr("Add schedule")}
           </a>
         }
       />
@@ -94,56 +101,62 @@ export default async function SchedulePage({
             name="q"
             defaultValue={search}
             maxLength={500}
-            aria-label="Search schedules"
-            placeholder="Search schedules, including past entries"
+            aria-label={tr("Search schedules")}
+            placeholder={tr("Search schedules, including past entries")}
           />
-          <button type="submit">Search</button>
+          <button type="submit">{tr("Search")}</button>
         </form>
         {search ? (
           <>
             <span>
-              {total} {total === 1 ? "result" : "results"}
+              {total} {total === 1 ? tr("result") : tr("results")}
             </span>
             <a href="/schedule" className="text-link">
-              Clear
+              {tr("Clear")}
             </a>
           </>
         ) : (
           <div className="schedule-counts">
             <a className="count-chip" href="#schedule-one-off">
               <CalendarDays />
-              {upcomingEntries.length} one-off
+              {upcomingEntries.length} {tr("one-off")}
             </a>
             <a className="count-chip" href="#schedule-pending">
               <CalendarClock />
-              {pendingEntries.length} pending
+              {pendingEntries.length} {tr.zh ? "项待定" : "pending"}
             </a>
             <a className="count-chip" href="#schedule-recurring">
               <Repeat2 />
-              {activeRecurringEntries.length} recurring
+              {activeRecurringEntries.length} {tr("recurring")}
             </a>
           </div>
         )}
       </div>
       {deleted === "1" && (
         <p role="status" className="inventory-success">
-          Schedule deleted.
+          {tr("Schedule deleted.")}
         </p>
       )}
       {error && (
         <p className="notice-banner" role="alert">
-          Could not change completion. Review the latest entry and try again.
+          {tr("Could not change completion. Review the latest entry and try again.")}
         </p>
       )}
       {!view.completionStorageAvailable && (
         <p className="notice-banner" role="alert">
-          Manual completion is unavailable. Entries are grouped by date only.
+          {tr("Manual completion is unavailable. Entries are grouped by date only.")}
         </p>
       )}
-      {search && !total && <p className="knowledge-card empty-state">No schedules match your search.</p>}
+      {search && !total && (
+        <p className="knowledge-card empty-state">{tr("No schedules match your search.")}</p>
+      )}
       {(!search || upcomingEntries.length > 0) && (
-        <section className="schedule-section" id="schedule-one-off" aria-label="Upcoming one-off schedule">
-          <SectionHeading title="One-off commitments" />
+        <section
+          className="schedule-section"
+          id="schedule-one-off"
+          aria-label={tr("Upcoming one-off schedule")}
+        >
+          <SectionHeading title={tr("One-off commitments")} />
           <div className="schedule-month-groups">
             {monthGroups.map((group) => (
               <section
@@ -152,29 +165,31 @@ export default async function SchedulePage({
                 aria-labelledby={"schedule-month-" + group.key}
               >
                 <header className="schedule-month-heading">
-                  <h3 id={"schedule-month-" + group.key}>{group.label}</h3>
+                  <h3 id={"schedule-month-" + group.key}>
+                    {tr.zh ? group.key.replace(/^(\d{4})-0?(\d{1,2})$/, "$1年$2月") : group.label}
+                  </h3>
                   <span>
-                    {group.entries.length} {group.entries.length === 1 ? "item" : "items"}
+                    {group.entries.length} {group.entries.length === 1 ? tr("item") : tr("items")}
                   </span>
                 </header>
                 <div className="schedule-list">{group.entries.map((entry) => card(entry))}</div>
               </section>
             ))}
             {!upcomingEntries.length && (
-              <p className="knowledge-card empty-state">No upcoming one-off commitments.</p>
+              <p className="knowledge-card empty-state">{tr("No upcoming one-off commitments.")}</p>
             )}
           </div>
         </section>
       )}
       {(!search || pendingEntries.length > 0) && (
-        <section className="schedule-section" id="schedule-pending" aria-label="Pending dates">
+        <section className="schedule-section" id="schedule-pending" aria-label={tr("Pending dates")}>
           <SectionHeading
-            title="Pending dates"
-            description="Keep a reminder here until you know the day."
+            title={tr("Pending dates")}
+            description={tr("Keep a reminder here until you know the day.")}
             actions={
               <a href="/schedule/new?pending=1" className="diary-button diary-button-secondary">
                 <Plus size={14} />
-                Add reminder
+                {tr("Add reminder")}
               </a>
             }
           />
@@ -182,22 +197,27 @@ export default async function SchedulePage({
         </section>
       )}
       {(!search || activeRecurringEntries.length > 0) && (
-        <section className="schedule-section" id="schedule-recurring" aria-label="Recurring schedule">
-          <SectionHeading title="Recurring commitments" />
+        <section className="schedule-section" id="schedule-recurring" aria-label={tr("Recurring schedule")}>
+          <SectionHeading title={tr("Recurring commitments")} />
           <div className="recurring-schedule-grid">{activeRecurringEntries.map((entry) => card(entry))}</div>
           {!activeRecurringEntries.length && (
-            <p className="knowledge-card empty-state">No active weekly commitments.</p>
+            <p className="knowledge-card empty-state">{tr("No active weekly commitments.")}</p>
           )}
         </section>
       )}
       {pastGroups.length > 0 && (
-        <section className="schedule-section" aria-label="Past commitments">
-          <SectionHeading title="Past commitments" />
+        <section className="schedule-section" aria-label={tr("Past commitments")}>
+          <SectionHeading title={tr("Past commitments")} />
           {pastGroups.map(({ kind, title, entries, listClass }) => (
-            <details key={kind} className="schedule-past" aria-label={`Past ${kind} schedule`} open={!!search}>
+            <details
+              key={kind}
+              className="schedule-past"
+              aria-label={tr.zh ? "过去的" + tr(title) : `Past ${kind} schedule`}
+              open={!!search}
+            >
               <summary>
                 <h3>
-                  {title} <span>({entries.length})</span>
+                  {tr(title)} <span>({entries.length})</span>
                 </h3>
               </summary>
               <div className={`${listClass} schedule-list-past`}>

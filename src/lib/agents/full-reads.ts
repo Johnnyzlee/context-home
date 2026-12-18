@@ -68,6 +68,6 @@ export async function readSnapshot(db: Database, agent: Agent) {
   }
   // Use the same locked grants as the record projections. Count the hash
   // inside the complete envelope's byte limit, including in Owner View as.
-  const { schemaHash } = scopedOpenApi(agent.policy, agent.module_access);
+  const { schemaHash } = scopedOpenApi(agent.policy, agent.module_access, agent.shared_files);
   return complete({ schemaHash, collections });
 }

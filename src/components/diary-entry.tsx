@@ -1,3 +1,4 @@
+import { useTranslations } from "@/lib/i18n/server";
 import { MessageSquareText, PencilLine, Trash2 } from "lucide-react";
 
 import { diaryFormAction } from "@/app/(knowledge)/diary/actions";
@@ -13,14 +14,14 @@ type DiaryEntryCardProps = {
   period?: string;
 };
 
-function formatTimestamp(value: string) {
+function formatTimestamp(value: string, locale = "en-GB") {
   const date = new Date(value);
 
   if (Number.isNaN(date.valueOf())) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "Asia/Hong_Kong",
     year: "numeric",
     month: "short",
@@ -34,25 +35,20 @@ function formatTimestamp(value: string) {
 function wasEdited(createdAt: string, updatedAt: string) {
   const created = new Date(createdAt).valueOf();
   const updated = new Date(updatedAt).valueOf();
-  return (
-    Number.isFinite(created) &&
-    Number.isFinite(updated) &&
-    updated - created > 1_000
-  );
+  return Number.isFinite(created) && Number.isFinite(updated) && updated - created > 1_000;
 }
 
 function ReturnContext({ page, period }: { page: number; period?: string }) {
   return (
     <>
       <input name="returnPage" type="hidden" value={page} />
-      {period ? (
-        <input name="returnPeriod" type="hidden" value={period} />
-      ) : null}
+      {period ? <input name="returnPeriod" type="hidden" value={period} /> : null}
     </>
   );
 }
 
 export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
+  const tr = useTranslations();
   const entryLanguage = contentLanguage(entry.body);
   const entryEdited = wasEdited(entry.createdAt, entry.updatedAt);
 
@@ -60,18 +56,18 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
     <article className="knowledge-card diary-entry" id={`entry-${entry.id}`}>
       <header className="diary-entry-header">
         <div>
-          <p className="diary-date">{formatDiaryDate(entry.diaryDate)}</p>
+          <p className="diary-date">{formatDiaryDate(entry.diaryDate, tr.zh ? "zh-CN" : undefined)}</p>
           <p className="diary-timestamp">
-            Posted {formatTimestamp(entry.createdAt)} HKT
+            {tr("Posted")} {formatTimestamp(entry.createdAt, tr.zh ? "zh-CN" : undefined)} {tr("HKT")}
             {entryEdited
-              ? ` · Edited ${formatTimestamp(entry.updatedAt)} HKT`
+              ? ` · ${tr("Edited")} ${formatTimestamp(entry.updatedAt, tr.zh ? "zh-CN" : undefined)} ${tr("HKT")}`
               : ""}
           </p>
         </div>
         <div className="diary-entry-controls">
           <details className="diary-edit-panel">
             <summary>
-              <PencilLine aria-hidden="true" /> Edit
+              <PencilLine aria-hidden="true" /> {tr("Edit")}
             </summary>
             <form
               action={diaryFormAction}
@@ -82,12 +78,9 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
               <input name="id" type="hidden" value={entry.id} />
               <input name="revision" type="hidden" value={entry.revision} />
               <ReturnContext page={page} period={period} />
-              <DiaryDateField
-                defaultDate={entry.diaryDate}
-                id={`edit-date-${entry.id}`}
-              />
+              <DiaryDateField defaultDate={entry.diaryDate} id={`edit-date-${entry.id}`} />
               <div className="diary-field">
-                <label htmlFor={`edit-body-${entry.id}`}>Entry</label>
+                <label htmlFor={`edit-body-${entry.id}`}>{tr("Entry")}</label>
                 <textarea
                   defaultValue={entry.body}
                   id={`edit-body-${entry.id}`}
@@ -98,7 +91,7 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
                   rows={8}
                 />
               </div>
-              <DiaryFormButton>Save changes</DiaryFormButton>
+              <DiaryFormButton>{tr("Save changes")}</DiaryFormButton>
             </form>
           </details>
           <form action={diaryFormAction} data-diary-operation="delete-entry">
@@ -109,10 +102,10 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
             <ReturnContext page={page} period={period} />
             <DiaryFormButton
               className="diary-icon-button diary-danger-button"
-              confirmation="Delete this diary entry and all of its messages? This cannot be undone."
+              confirmation={tr("Delete this diary entry and all of its messages? This cannot be undone.")}
             >
               <Trash2 aria-hidden="true" />
-              <span className="sr-only">Delete diary entry</span>
+              <span className="sr-only">{tr("Delete diary entry")}</span>
             </DiaryFormButton>
           </form>
         </div>
@@ -125,7 +118,7 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
       <section className="diary-thread" aria-labelledby={`thread-${entry.id}`}>
         <div className="diary-thread-heading">
           <h3 id={`thread-${entry.id}`}>
-            <MessageSquareText aria-hidden="true" /> Messages
+            <MessageSquareText aria-hidden="true" /> {tr("Messages")}
           </h3>
           <span>{entry.messages.length}</span>
         </div>
@@ -134,19 +127,16 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
           <div className="diary-message-list">
             {entry.messages.map((message) => {
               const messageLanguage = contentLanguage(message.body);
-              const messageEdited = wasEdited(
-                message.createdAt,
-                message.updatedAt,
-              );
+              const messageEdited = wasEdited(message.createdAt, message.updatedAt);
 
               return (
                 <article className="diary-message" key={message.id}>
                   <div className="diary-message-content">
                     <div lang={messageLanguage}>{message.body}</div>
                     <p className="diary-timestamp">
-                      {formatTimestamp(message.createdAt)} HKT
+                      {formatTimestamp(message.createdAt, tr.zh ? "zh-CN" : undefined)} {tr("HKT")}
                       {messageEdited
-                        ? ` · Edited ${formatTimestamp(message.updatedAt)} HKT`
+                        ? ` · ${tr("Edited")} ${formatTimestamp(message.updatedAt, tr.zh ? "zh-CN" : undefined)} ${tr("HKT")}`
                         : ""}
                     </p>
                   </div>
@@ -154,30 +144,20 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
                     <details className="diary-edit-panel diary-message-edit-panel">
                       <summary>
                         <PencilLine aria-hidden="true" />
-                        <span className="sr-only">Edit message</span>
+                        <span className="sr-only">{tr("Edit message")}</span>
                       </summary>
                       <form
                         action={diaryFormAction}
                         data-diary-operation="update-message"
                         className="diary-form diary-edit-form"
                       >
-                        <input
-                          type="hidden"
-                          name="operation"
-                          value="update-message"
-                        />
+                        <input type="hidden" name="operation" value="update-message" />
                         <input name="id" type="hidden" value={message.id} />
                         <input name="entryId" type="hidden" value={entry.id} />
-                        <input
-                          name="revision"
-                          type="hidden"
-                          value={message.revision}
-                        />
+                        <input name="revision" type="hidden" value={message.revision} />
                         <ReturnContext page={page} period={period} />
                         <div className="diary-field">
-                          <label htmlFor={`edit-message-${message.id}`}>
-                            Message
-                          </label>
+                          <label htmlFor={`edit-message-${message.id}`}>{tr("Message")}</label>
                           <textarea
                             defaultValue={message.body}
                             id={`edit-message-${message.id}`}
@@ -188,32 +168,21 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
                             rows={4}
                           />
                         </div>
-                        <DiaryFormButton>Save message</DiaryFormButton>
+                        <DiaryFormButton>{tr("Save message")}</DiaryFormButton>
                       </form>
                     </details>
-                    <form
-                      action={diaryFormAction}
-                      data-diary-operation="delete-message"
-                    >
-                      <input
-                        type="hidden"
-                        name="operation"
-                        value="delete-message"
-                      />
+                    <form action={diaryFormAction} data-diary-operation="delete-message">
+                      <input type="hidden" name="operation" value="delete-message" />
                       <input name="id" type="hidden" value={message.id} />
-                      <input
-                        name="revision"
-                        type="hidden"
-                        value={message.revision}
-                      />
+                      <input name="revision" type="hidden" value={message.revision} />
                       <input name="entryId" type="hidden" value={entry.id} />
                       <ReturnContext page={page} period={period} />
                       <DiaryFormButton
                         className="diary-icon-button diary-danger-button"
-                        confirmation="Delete this message? This cannot be undone."
+                        confirmation={tr("Delete this message? This cannot be undone.")}
                       >
                         <Trash2 aria-hidden="true" />
-                        <span className="sr-only">Delete message</span>
+                        <span className="sr-only">{tr("Delete message")}</span>
                       </DiaryFormButton>
                     </form>
                   </div>
@@ -222,7 +191,7 @@ export function DiaryEntryCard({ entry, page, period }: DiaryEntryCardProps) {
             })}
           </div>
         ) : (
-          <p className="diary-thread-empty">No messages yet.</p>
+          <p className="diary-thread-empty">{tr("No messages yet.")}</p>
         )}
 
         <DiaryMessageForm entryId={entry.id} />

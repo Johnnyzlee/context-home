@@ -17,14 +17,7 @@ export async function checkContentRoutes(root, records = []) {
     guest = randomBytes(24).toString("hex");
   const server = spawn(
     process.execPath,
-    [
-      "node_modules/next/dist/bin/next",
-      "start",
-      "-H",
-      "127.0.0.1",
-      "-p",
-      String(port),
-    ],
+    ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)],
     {
       cwd: root,
       env: {
@@ -63,10 +56,7 @@ export async function checkContentRoutes(root, records = []) {
     const maxAge = 400 * 86400;
     assert.ok(cookie.split("; ").includes("Max-Age=" + maxAge), "role-specific cookie lifetime");
     for (const flag of ["HttpOnly", "Secure", "SameSite=strict", "Path=/"])
-      assert.ok(
-        cookie.toLowerCase().includes(flag.toLowerCase()),
-        "cookie-attribute",
-      );
+      assert.ok(cookie.toLowerCase().includes(flag.toLowerCase()), "cookie-attribute");
     return r.headers.get("set-cookie").split(";")[0];
   }
   const decode = (html) =>
@@ -89,7 +79,15 @@ export async function checkContentRoutes(root, records = []) {
       await new Promise((r) => setTimeout(r, 200));
     }
     assert.ok(ready, "local-server-readiness");
-    for (const route of ["/", "/agents", "/agents/today", "/notes/field-guide", "/files", "/diary", "/threads"]) {
+    for (const route of [
+      "/",
+      "/agents",
+      "/agents/today",
+      "/notes/field-guide",
+      "/files",
+      "/diary",
+      "/threads",
+    ]) {
       const anonymous = await request(route);
       assert.equal(anonymous.status, 307);
       assert.doesNotMatch(await anonymous.text(), /listening walk|route cards|field guide|side gate/i);
@@ -132,13 +130,33 @@ export async function checkContentRoutes(root, records = []) {
       assert.ok(!invalid.headers.has("set-cookie"));
     }
     const ownerCookie = await signIn("owner", owner);
-    assert.equal(
-      (await request("/api/files/cv", { headers: { cookie: ownerCookie } }))
-        .status,
-      404,
-    );
-    for (const obsolete of ["/shared","/shared/notes/private-note-template","/schedule/manage", "/career/manage", "/career/applications/unknown-check/edit"])
-      assert.equal((await request(obsolete, {headers:{cookie:ownerCookie}})).status, 404);
+    for (const [locale, label] of [
+      ["zh-CN", "界面语言"],
+      ["en", "Interface language"],
+      ["bogus", "Interface language"],
+    ]) {
+      const response = await request("/settings", {
+        headers: {
+          cookie: ownerCookie + "; context-home-language=" + locale,
+        },
+      });
+      const html = await response.text();
+      assert.equal(response.status, 200);
+      assert.ok(
+        html.includes('<html lang="' + (locale === "zh-CN" ? "zh-CN" : "en") + '"'),
+        "document locale",
+      );
+      assert.ok(html.includes(label), "translated settings");
+    }
+    assert.equal((await request("/api/files/cv", { headers: { cookie: ownerCookie } })).status, 404);
+    for (const obsolete of [
+      "/shared",
+      "/shared/notes/private-note-template",
+      "/schedule/manage",
+      "/career/manage",
+      "/career/applications/unknown-check/edit",
+    ])
+      assert.equal((await request(obsolete, { headers: { cookie: ownerCookie } })).status, 404);
     assert.equal((await request("/api/dev-login")).status, 404);
     const guide = await request("/notes/field-guide", { headers: { cookie: ownerCookie } });
     assert.equal(guide.status, 200);
@@ -182,10 +200,15 @@ export async function checkContentRoutes(root, records = []) {
     ]) {
       r = await request(route, { headers: { cookie: ownerCookie } });
       assert.equal(r.status, 200);
-      const html = decode((await r.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<[^>]+>/g,""));
+      const html = decode(
+        (await r.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<[^>]+>/g, ""),
+      );
       if (route.startsWith("/schedule")) {
         assert.ok(html.includes("Schedule unavailable"), "schedule-outage-state");
-        assert.ok(!/Add schedule|Save schedule|Save changes|Mark completed/.test(html), "offline-schedule-write");
+        assert.ok(
+          !/Add schedule|Save schedule|Save changes|Mark completed/.test(html),
+          "offline-schedule-write",
+        );
         for (const record of records.filter((v) => v.file.endsWith("/schedule.ts"))) {
           assert.ok(!html.includes(record.title), "offline-schedule-registry-fallback");
         }
@@ -210,11 +233,12 @@ export async function checkContentRoutes(root, records = []) {
     r = await request("/", { headers: { cookie: ownerCookie } });
     assert.equal(r.status, 200);
     const retired = await request("/api/login", {
-      method:"POST",body:new URLSearchParams({role:"guest",password:guest})
+      method: "POST",
+      body: new URLSearchParams({ role: "guest", password: guest }),
     });
-    assert.equal(retired.status,303);
+    assert.equal(retired.status, 303);
     assert.ok(!retired.headers.has("set-cookie"));
-    const login=await (await request("/login")).text();
+    const login = await (await request("/login")).text();
     assert.ok(!login.includes("Guest") && login.includes("Owner password"));
     for (const path of [
       "/api/v1/access",
@@ -223,13 +247,16 @@ export async function checkContentRoutes(root, records = []) {
       "/api/v1/snapshot",
       "/api/v1/openapi.json",
     ]) {
-      const denied=await request(path,{headers:{cookie:ownerCookie}});
-      assert.equal(denied.status,401);
-      assert.match(denied.headers.get("cache-control"),/no-store/);
+      const denied = await request(path, { headers: { cookie: ownerCookie } });
+      assert.equal(denied.status, 401);
+      assert.match(denied.headers.get("cache-control"), /no-store/);
       assert.ok(!denied.headers.has("set-cookie"));
-      assert.deepEqual(await denied.json(),{error:"unauthorized"});
+      assert.deepEqual(await denied.json(), { error: "unauthorized" });
     }
-    const invalidHeaders={cookie:"context_home_session=v2.guest.4102444800.invalid",authorization:"Bearer invalid"};
+    const invalidHeaders = {
+      cookie: "context_home_session=v2.guest.4102444800.invalid",
+      authorization: "Bearer invalid",
+    };
     const ownerControls =
       /Radar|Add date|Inventory|Save item|Search items|inventory-categories|Search schedules|Add schedule|schedule-one-off-|schedule-recurring-|schedule-tag-picker|customTags/;
     for (const route of [
@@ -272,23 +299,27 @@ export async function checkContentRoutes(root, records = []) {
     ]) {
       r = await request(route, { headers: invalidHeaders });
       assert.ok([303, 307].includes(r.status));
-      assert.equal(
-        new URL(r.headers.get("location"), base).pathname,
-        "/login",
-      );
+      assert.equal(new URL(r.headers.get("location"), base).pathname, "/login");
       const html = decode(await r.text());
       assert.ok(!ownerControls.test(html), "guest-owner-controls");
-      assert.ok(!html.includes("Search memberships") && !html.includes("Save membership") && !html.includes("membership-"), "guest-membership-leak");
+      assert.ok(
+        !html.includes("Search memberships") &&
+          !html.includes("Save membership") &&
+          !html.includes("membership-"),
+        "guest-membership-leak",
+      );
       assert.ok(
         !html.includes("Quant Research") && !html.includes("All positions") && !html.includes("Add company"),
         "guest-quant-content-leak",
       );
-      for (const record of records)
-        assert.ok(!html.includes(record.title), "guest-content-leak");
+      for (const record of records) assert.ok(!html.includes(record.title), "guest-content-leak");
     }
-    assert.equal((await request("/api/workspace-status",{headers:invalidHeaders})).status,307);
-    const logout=await request("/api/logout",{method:"POST",headers:{cookie:ownerCookie,origin:base}});
-    assert.equal(logout.status,303);
+    assert.equal((await request("/api/workspace-status", { headers: invalidHeaders })).status, 307);
+    const logout = await request("/api/logout", {
+      method: "POST",
+      headers: { cookie: ownerCookie, origin: base },
+    });
+    assert.equal(logout.status, 303);
     assert.ok(logout.headers.get("set-cookie").includes("Max-Age=0"));
     console.log(
       JSON.stringify({
@@ -301,10 +332,7 @@ export async function checkContentRoutes(root, records = []) {
   } finally {
     if (!exited) {
       server.kill("SIGTERM");
-      await Promise.race([
-        once(server, "exit"),
-        new Promise((r) => setTimeout(r, 5000)),
-      ]);
+      await Promise.race([once(server, "exit"), new Promise((r) => setTimeout(r, 5000))]);
       if (!exited) {
         server.kill("SIGKILL");
         await once(server, "exit");

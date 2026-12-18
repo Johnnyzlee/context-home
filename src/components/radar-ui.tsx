@@ -1,4 +1,5 @@
 import "server-only";
+import { useTranslations } from "@/lib/i18n/server";
 import { Temporal } from "@js-temporal/polyfill";
 import { Archive, ArrowUpRight, Bookmark, ChevronDown, MapPin, Pencil } from "lucide-react";
 import { PlanningText } from "@/components/planning-text";
@@ -12,26 +13,26 @@ import { validScheduleUrl } from "@/lib/schedule-format";
 import { threadExcerpt } from "@/lib/thread-markdown";
 
 export function RadarUnavailable() {
+  const tr = useTranslations();
   return (
     <section className="knowledge-card wallet-empty">
-      <h1>Radar unavailable</h1>
-      <p>Storage could not be reached. Please try again later.</p>
+      <h1>{tr("Radar unavailable")}</h1>
+      <p>{tr("Storage could not be reached. Please try again later.")}</p>
     </section>
   );
 }
 
-const fullDate = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const month = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
-
 function DateLine({ date: d }: { date: RadarDate }) {
+  const tr = useTranslations();
+  const fullDate = new Intl.DateTimeFormat(tr.locale, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const sameDay = !d.endDate || d.endDate === d.date;
-  const zone = d.zone === HONG_KONG_TIME_ZONE ? (d.time || d.endTime ? "HKT" : "") : d.zone;
-  const endSeparator = sameDay && d.time ? "–" : !d.time && !d.endDate ? " · by\u00a0" : " · ";
+  const zone = d.zone === HONG_KONG_TIME_ZONE ? (d.time || d.endTime ? tr("HKT") : "") : d.zone;
+  const endSeparator = sameDay && d.time ? "–" : !d.time && !d.endDate ? " " + tr("· by") + " " : " · ";
   return (
     <span>
       {d.label && (
@@ -54,6 +55,8 @@ function DateLine({ date: d }: { date: RadarDate }) {
 }
 
 function Marker({ item, now }: { item: RadarEntry; now: number }) {
+  const tr = useTranslations();
+  const month = new Intl.DateTimeFormat(tr.locale, { month: "short", timeZone: "UTC" });
   const d = item.primary;
   if (!d) return item.archived !== null ? <Archive size={18} /> : <Bookmark size={18} />;
   const ongoing = d.start <= now && d.until > now && (d.endDate || d.endTime);
@@ -63,12 +66,20 @@ function Marker({ item, now }: { item: RadarEntry; now: number }) {
     .toPlainDate();
   const distance = today.until(day).days;
   const relative =
-    distance === 0 ? "Today" : distance === 1 ? "Tomorrow" : distance > 1 ? "In " + distance + " days" : "";
+    distance === 0
+      ? tr("Today")
+      : distance === 1
+        ? tr("Tomorrow")
+        : distance > 1
+          ? tr.zh
+            ? distance + " 天后"
+            : tr("In") + " " + distance + " " + tr("days")
+          : "";
   return (
     <>
       <span>{month.format(Date.parse(day))}</span>
       <strong>{day.slice(-2)}</strong>
-      {!item.expired && <small>{ongoing ? "Ends " + relative.toLowerCase() : relative}</small>}
+      {!item.expired && <small>{ongoing ? tr("Ends") + " " + relative.toLowerCase() : relative}</small>}
     </>
   );
 }
@@ -101,6 +112,7 @@ export function RadarCard({
   now: number;
   expanded?: boolean;
 }) {
+  const tr = useTranslations();
   const { id, primary, next, dates, category, tags, notes, location, links } = item;
   const cutoff = dates.find((d) => d.id === item.expiration);
   return (
@@ -119,14 +131,14 @@ export function RadarCard({
             </span>
           )}
           {item.group === "archive" && (
-            <span className="radar-status">{item.expired ? "Expired" : "Archived"}</span>
+            <span className="radar-status">{item.expired ? tr("Expired") : tr("Archived")}</span>
           )}
           <a
             className="radar-edit"
             href={radarPath(view, "/radar/" + id + "/edit")}
-            aria-label={"Edit " + item.title}
+            aria-label={tr("Edit") + " " + item.title}
           >
-            <Pencil size={13} aria-hidden="true" /> Edit
+            <Pencil size={13} aria-hidden="true" /> {tr("Edit")}
           </a>
         </header>
         {primary && (
@@ -136,16 +148,16 @@ export function RadarCard({
         )}
         {next && item.group === "current" && next !== cutoff && (
           <div className="radar-next">
-            Next · <DateLine date={next} />
+            {tr("Next ·")} <DateLine date={next} />
           </div>
         )}
         {cutoff && item.group !== "archive" && (
           <div className="radar-next">
             {cutoff === primary ? (
-              "Expires after this date"
+              tr("Expires after this date")
             ) : (
               <>
-                Expires after · <DateLine date={cutoff} />
+                {tr("Expires after ·")} <DateLine date={cutoff} />
               </>
             )}
           </div>
@@ -186,28 +198,31 @@ export function RadarCard({
         <details className="radar-details" open={expanded}>
           <summary>
             <ChevronDown size={15} aria-hidden="true" />
-            {dates.length > 1 ? dates.length + " dates & details" : "Details"}
-            <span className="sr-only"> for {item.title}</span>
+            {dates.length > 1 ? dates.length + " " + tr("dates & details") : tr("Details")}
+            <span className="sr-only">
+              {" "}
+              {tr("for")} {item.title}
+            </span>
           </summary>
           <div className="radar-expanded">
             {dates.length > 0 && (
               <>
-                <ol className="radar-timeline" aria-label="All dates">
+                <ol className="radar-timeline" aria-label={tr("All dates")}>
                   {dates.map((d) => (
                     <li key={d.id} data-past={d.until <= now} data-primary={d.id === primary?.id}>
                       <DateLine date={d} />
-                      {d.id === item.expiration && <strong>Expires here</strong>}
+                      {d.id === item.expiration && <strong>{tr("Expires here")}</strong>}
                     </li>
                   ))}
                 </ol>
-                {item.expiration === "never" && <p>Never expires</p>}
+                {item.expiration === "never" && <p>{tr("Never expires")}</p>}
               </>
             )}
             {notes && <ThreadContent body={notes} format="markdown" />}
             {item.expired && (
-              <p>Edit the dates or choose Never expire to return this item to your active list.</p>
+              <p>{tr("Edit the dates or choose Never expire to return this item to your active list.")}</p>
             )}
-            {item.archived !== null && <p>Restoring this item applies its expiration rule again.</p>}
+            {item.archived !== null && <p>{tr("Restoring this item applies its expiration rule again.")}</p>}
             <ItemActions item={item} view={view} />
           </div>
         </details>

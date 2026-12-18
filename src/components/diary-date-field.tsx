@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { useState } from "react";
 
@@ -10,20 +11,15 @@ type DiaryDateFieldProps = {
   label?: string;
 };
 
-export function DiaryDateField({
-  defaultDate,
-  id,
-  label = "Diary date",
-}: DiaryDateFieldProps) {
+export function DiaryDateField({ defaultDate, id, label }: DiaryDateFieldProps) {
+  const tr = useTranslations();
   const [date, setDate] = useState(defaultDate);
 
   return (
     <div className="diary-field diary-date-field">
       <div className="diary-label-row">
-        <label htmlFor={id}>{label}</label>
-        <span aria-live="polite">
-          {date ? formatDiaryDate(date) : "Choose a date"}
-        </span>
+        <label htmlFor={id}>{label ?? tr("Diary date")}</label>
+        <span aria-live="polite">{date ? formatDiaryDate(date, tr.locale) : tr("Choose a date")}</span>
       </div>
       <input
         id={id}

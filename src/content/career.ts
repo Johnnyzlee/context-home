@@ -1,16 +1,12 @@
 import "server-only";
+import { sample } from "@/lib/demo-language";
 import { isDemo } from "@/lib/database-config";
 
 import { dateKeyInHongKong } from "@/lib/calendar";
 
 export type CareerTrack = "full-time" | "internship";
 
-export type CareerOpportunityStatus =
-  | "watching"
-  | "preparing"
-  | "applied"
-  | "interviewing"
-  | "closed";
+export type CareerOpportunityStatus = "watching" | "preparing" | "applied" | "interviewing" | "closed";
 
 export type CareerOpportunity = {
   id: string;
@@ -69,10 +65,7 @@ export const careerActivityLabels: Record<CareerActivity["kind"], string> = {
   other: "Other",
 };
 
-export const careerActivityStatusLabels: Record<
-  NonNullable<CareerActivity["status"]>,
-  string
-> = {
+export const careerActivityStatusLabels: Record<NonNullable<CareerActivity["status"]>, string> = {
   registered: "Registered",
   confirmed: "Confirmed",
   tentative: "Tentative",
@@ -84,13 +77,13 @@ export const careerActivities: readonly CareerActivity[] = isDemo()
   ? [
       {
         id: "radio-portfolio",
-        title: "Portfolio chat with Harbor Radio",
+        title: sample("Portfolio chat with Harbor Radio"),
         date: dateKeyInHongKong(new Date(Date.now() + 4 * 86400000)),
         time: "13:30",
-        location: "Studio 3",
+        location: sample("Studio 3"),
         kind: "interview",
         status: "confirmed",
-        note: "Ask how the team gets permission to share street recordings.",
+        note: sample("Ask how the team gets permission to share street recordings."),
       },
     ]
   : [];
@@ -99,7 +92,10 @@ function getCareerActivityEndDate(activity: CareerActivity) {
   return activity.endsOn ?? activity.date;
 }
 
-export function getUpcomingCareerActivities(referenceDate = new Date(), activities: readonly CareerActivity[] = careerActivities) {
+export function getUpcomingCareerActivities(
+  referenceDate = new Date(),
+  activities: readonly CareerActivity[] = careerActivities,
+) {
   const today = dateKeyInHongKong(referenceDate);
 
   return activities
@@ -107,7 +103,10 @@ export function getUpcomingCareerActivities(referenceDate = new Date(), activiti
     .sort((left, right) => left.date.localeCompare(right.date));
 }
 
-export function getPastCareerActivities(referenceDate = new Date(), activities: readonly CareerActivity[] = careerActivities) {
+export function getPastCareerActivities(
+  referenceDate = new Date(),
+  activities: readonly CareerActivity[] = careerActivities,
+) {
   const today = dateKeyInHongKong(referenceDate);
 
   return activities

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { Children, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2, X } from "lucide-react";
@@ -15,6 +16,7 @@ import {
 
 // Saved options are rendered on the server. Only unsaved names live here.
 export function ScheduleTagPicker({ children }: { children: ReactNode }) {
+  const tr = useTranslations();
   const [adding, setAdding] = useState(false);
   const [drafts, setDrafts] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -51,7 +53,7 @@ export function ScheduleTagPicker({ children }: { children: ReactNode }) {
 
   return (
     <fieldset className="schedule-pills schedule-tag-picker" ref={group}>
-      <legend>Tags</legend>
+      <legend>{tr("Tags")}</legend>
       {children}
       {drafts.map((name) => (
         <label key={name}>
@@ -65,8 +67,8 @@ export function ScheduleTagPicker({ children }: { children: ReactNode }) {
             ref={input}
             autoFocus
             name="newTag"
-            aria-label="New tag name"
-            placeholder="Tag name"
+            aria-label={tr("New tag name")}
+            placeholder={tr("Tag name")}
             autoComplete="off"
             maxLength={scheduleTagLength}
             aria-invalid={!!error}
@@ -81,15 +83,15 @@ export function ScheduleTagPicker({ children }: { children: ReactNode }) {
             }}
           />
           <button type="button" onClick={add}>
-            Add
+            {tr("Add")}
           </button>
-          <button type="button" aria-label="Cancel adding tag" onClick={() => close()}>
+          <button type="button" aria-label={tr("Cancel adding tag")} onClick={() => close()}>
             <X size={15} />
           </button>
         </div>
       ) : (
         <button type="button" ref={trigger} className="schedule-tag-add" onClick={() => setAdding(true)}>
-          <Plus size={14} /> Add tag
+          <Plus size={14} /> {tr("Add tag")}
         </button>
       )}
       {error && (
@@ -118,6 +120,7 @@ export function ScheduleType({
   course: ReactNode;
   links: ReactNode;
 }) {
+  const tr = useTranslations();
   const [kind, setKind] = useState(initial);
   const recurring = kind === "recurring";
   return (
@@ -127,7 +130,7 @@ export function ScheduleType({
           <input type="hidden" name="kind" value={kind} />
         ) : (
           <fieldset className="schedule-switch">
-            <legend>Schedule type</legend>
+            <legend>{tr("Schedule type")}</legend>
             <label>
               <input
                 type="radio"
@@ -136,7 +139,7 @@ export function ScheduleType({
                 checked={!recurring}
                 onChange={() => setKind("one-off")}
               />
-              One-off
+              {tr("One-off")}
             </label>
             <label>
               <input
@@ -146,7 +149,7 @@ export function ScheduleType({
                 checked={recurring}
                 onChange={() => setKind("recurring")}
               />
-              Recurring
+              {tr("Recurring")}
             </label>
           </fieldset>
         )}
@@ -163,8 +166,8 @@ export function ScheduleType({
       </section>
       <section className="schedule-sheet">
         <div className="schedule-sheet-heading">
-          <h2>Links</h2>
-          {!recurring && <p>The first link is the shortcut on Overview.</p>}
+          <h2>{tr("Links")}</h2>
+          {!recurring && <p>{tr("The first link is the shortcut on Overview.")}</p>}
         </div>
         {links}
       </section>
@@ -175,6 +178,7 @@ export function ScheduleType({
 // Existing inputs arrive as server-rendered slots. Keep the same input nodes
 // (and unsaved values) when the Owner changes their display order.
 export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
+  const tr = useTranslations();
   const initial = Children.toArray(children);
   const next = useRef(initial.length);
   const list = useRef<HTMLDivElement>(null);
@@ -200,11 +204,11 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
           {initial[id] ?? (
             <>
               <label className="diary-field">
-                Link label
-                <input name="label" list="schedule-labels" placeholder="Event email" maxLength={500} />
+                {tr("Link label")}
+                <input name="label" list="schedule-labels" placeholder={tr("Event email")} maxLength={500} />
               </label>
               <label className="diary-field">
-                URL
+                {tr("URL")}
                 <input
                   name="href"
                   type="url"
@@ -218,17 +222,16 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
           <div className="schedule-link-tools">
             <button
               type="button"
-              title="Open link"
-              aria-label={"Open link " + (i + 1)}
+              title={tr("Open link")}
+              aria-label={tr("Open link") + " " + (i + 1)}
               onClick={(e) => {
                 const input = e.currentTarget
                   .closest(".schedule-link-line")!
                   .querySelector<HTMLInputElement>('[name="href"]')!;
                 input.setCustomValidity("");
-                if (validScheduleUrl(input.value))
-                  window.open(input.value, "_blank", "noopener,noreferrer");
+                if (validScheduleUrl(input.value)) window.open(input.value, "_blank", "noopener,noreferrer");
                 else {
-                  input.setCustomValidity("Enter a valid HTTP or HTTPS address.");
+                  input.setCustomValidity(tr("Enter a valid HTTP or HTTPS address."));
                   input.reportValidity();
                   input.setCustomValidity("");
                 }
@@ -238,8 +241,8 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              title="Move up"
-              aria-label={"Move link " + (i + 1) + " up"}
+              title={tr("Move up")}
+              aria-label={tr.zh ? "上移链接 " + (i + 1) : "Move link " + (i + 1) + " up"}
               disabled={!i}
               onClick={() => move(i, i - 1)}
             >
@@ -247,8 +250,8 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              title="Move down"
-              aria-label={"Move link " + (i + 1) + " down"}
+              title={tr("Move down")}
+              aria-label={tr.zh ? "下移链接 " + (i + 1) : "Move link " + (i + 1) + " down"}
               disabled={i === order.length - 1}
               onClick={() => move(i, i + 1)}
             >
@@ -256,8 +259,8 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              title="Remove link"
-              aria-label={"Remove link " + (i + 1)}
+              title={tr("Remove link")}
+              aria-label={tr("Remove link") + " " + (i + 1)}
               onClick={() =>
                 update(
                   order.filter((key) => key !== id),
@@ -278,7 +281,7 @@ export function ScheduleLinksEditor({ children }: { children: ReactNode }) {
           update([...order, id], id);
         }}
       >
-        <Plus size={15} /> Add link
+        <Plus size={15} /> {tr("Add link")}
       </button>
     </div>
   );

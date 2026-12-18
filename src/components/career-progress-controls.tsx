@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -26,6 +27,7 @@ export function ProgressSubmit({
   deleteProof?: string;
   children?: ReactNode;
 }) {
+  const tr = useTranslations();
   const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
@@ -91,12 +93,12 @@ export function ProgressSubmit({
         }
         if (creating && result.error === "invalid-input") {
           setError(
-            "Check the required fields, dates, source link and text lengths. Your input is still here.",
+            tr("Check the required fields, dates, source link and text lengths. Your input is still here."),
           );
         } else {
           setError(
             deleting && result.error === "unavailable"
-              ? "Could not confirm deletion. Reopen Career to check the application."
+              ? tr("Could not confirm deletion. Reopen Career to check the application.")
               : (errors[result.error ?? ""] ?? unknown),
           );
         }
@@ -104,10 +106,10 @@ export function ProgressSubmit({
         if (deleting)
           setError(
             committed
-              ? "Deleted. Reopen Career to see the list."
-              : "Could not confirm deletion. Reopen Career to check the application.",
+              ? tr("Deleted. Reopen Career to see the list.")
+              : tr("Could not confirm deletion. Reopen Career to check the application."),
           );
-        else setError(committed ? "Saved. Reopen Career to see your progress." : unknown);
+        else setError(committed ? tr("Saved. Reopen Career to see your progress.") : unknown);
       }
       unlock();
       setPending(false);
@@ -122,7 +124,7 @@ export function ProgressSubmit({
       form.removeEventListener("click", changeRows);
       form.removeEventListener("input", updateLanguage);
     };
-  }, [creating, deleteProof]);
+  }, [tr, creating, deleteProof]);
   return (
     <div className="quant-actions">
       <button
@@ -131,7 +133,7 @@ export function ProgressSubmit({
         type="submit"
         className="diary-button diary-button-primary"
       >
-        {pending ? "Saving…" : creating ? "Add application" : "Save progress"}
+        {pending ? tr("Saving…") : creating ? tr("Add application") : tr("Save progress")}
       </button>
       {deleteProof && (
         <>
@@ -141,7 +143,7 @@ export function ProgressSubmit({
             disabled={!ready || pending}
             onClick={() => dialog.current?.showModal()}
           >
-            Delete application
+            {tr("Delete application")}
           </button>
           <dialog
             ref={dialog}
@@ -149,9 +151,10 @@ export function ProgressSubmit({
             aria-labelledby="application-delete-title"
             aria-describedby="application-delete-description"
           >
-            <h2 id="application-delete-title">Delete application?</h2>
+            <h2 id="application-delete-title">{tr("Delete application?")}</h2>
             <p id="application-delete-description">
-              Permanently delete {children}, its timeline and application notes?
+              {tr("Permanently delete")} {children}
+              {tr(", its timeline and application notes?")}
             </p>
             <div className="quant-actions">
               <button
@@ -159,7 +162,7 @@ export function ProgressSubmit({
                 className="diary-button diary-button-secondary"
                 onClick={() => dialog.current?.close()}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button
                 type="submit"
@@ -167,7 +170,7 @@ export function ProgressSubmit({
                 data-confirm-delete
                 className="diary-button diary-button-secondary diary-danger-button"
               >
-                Delete permanently
+                {tr("Delete permanently")}
               </button>
             </div>
           </dialog>
@@ -175,7 +178,7 @@ export function ProgressSubmit({
       )}
       {error ? (
         <p className="diary-inline-error" ref={feedback} tabIndex={-1} role="alert">
-          {error}
+          {tr(error)}
         </p>
       ) : null}
     </div>

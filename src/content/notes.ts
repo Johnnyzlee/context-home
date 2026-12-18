@@ -2,6 +2,8 @@ import "server-only";
 
 import type { MDXContent } from "mdx/types";
 
+import { chineseDemo } from "@/lib/demo-language";
+import GuideZh, { metadata as chineseGuide } from "@/content/notes/field-guide.zh-CN.mdx";
 import Checklist, { metadata as checklist } from "@/content/notes/field-guide.mdx";
 
 type NoteMetadata = {
@@ -54,7 +56,7 @@ function defineNote(metadataValue: unknown, Content: MDXContent): KnowledgeNote 
 }
 
 export const privateNotes: readonly KnowledgeNote[] = [
-  defineNote(checklist, Checklist),
+  chineseDemo() ? defineNote(chineseGuide, GuideZh) : defineNote(checklist, Checklist),
 ];
 
 const noteSlugs = new Set<string>();

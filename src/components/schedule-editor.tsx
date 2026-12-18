@@ -1,4 +1,5 @@
 import "server-only";
+import { getTranslations } from "@/lib/i18n/server";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Repeat2 } from "lucide-react";
@@ -10,12 +11,7 @@ import { PlanningText } from "@/components/planning-text";
 import { ScheduleDateEditor } from "@/components/schedule-date-editor";
 import { planningLanguage } from "@/lib/planning-language";
 import { scheduleItems } from "@/lib/schedule";
-import {
-  schedulePath,
-  scheduleTagLabels,
-  scheduleWeekdayLabels,
-  ScheduleError,
-} from "@/lib/schedule-format";
+import { schedulePath, scheduleTagLabels, scheduleWeekdayLabels, ScheduleError } from "@/lib/schedule-format";
 
 export async function ScheduleEditor({
   id,
@@ -28,6 +24,7 @@ export async function ScheduleEditor({
   pending?: boolean;
   saved?: string;
 }) {
+  const tr = await getTranslations();
   let items;
   try {
     items = await scheduleItems();
@@ -35,10 +32,10 @@ export async function ScheduleEditor({
     if (!(error instanceof ScheduleError)) throw error;
     return (
       <div className="page-stack">
-        <h1>Schedule unavailable</h1>
-        <p>Editing is unavailable until storage returns.</p>
+        <h1>{tr("Schedule unavailable")}</h1>
+        <p>{tr("Editing is unavailable until storage returns.")}</p>
         <a className="text-link" href="/schedule">
-          Back to Schedule
+          {tr("Back to Schedule")}
         </a>
       </div>
     );
@@ -59,25 +56,31 @@ export async function ScheduleEditor({
   return (
     <div className="page-stack schedule-editor">
       <a className="schedule-back" href={cancel}>
-        <ArrowLeft size={15} /> Schedule
+        <ArrowLeft size={15} /> {tr("Schedule")}
       </a>
       <PageHeading
         title={
-          id ? "Edit schedule" : copy ? "Duplicate schedule" : pending ? "Add reminder" : "Add schedule"
+          id
+            ? tr("Edit schedule")
+            : copy
+              ? tr("Duplicate schedule")
+              : pending
+                ? tr("Add reminder")
+                : tr("Add schedule")
         }
         description={
           id
-            ? "Changes apply to this " + (weekly ? "entire weekly pattern." : "entry.")
+            ? tr("Changes apply to this") + " " + (weekly ? tr("entire weekly pattern.") : tr("entry."))
             : copy
-              ? "Choose new dates and review the copied details. The original stays unchanged."
-              : "Start with a title. You can add the details later."
+              ? tr("Choose new dates and review the copied details. The original stays unchanged.")
+              : tr("Start with a title. You can add the details later.")
         }
       />
       {previous && (
         <p className="inventory-success" role="status">
-          Schedule saved.{" "}
+          {tr("Schedule saved.")}{" "}
           <a className="text-link" href={schedulePath(previous)}>
-            View entry
+            {tr("View entry")}
           </a>
         </p>
       )}
@@ -86,7 +89,7 @@ export async function ScheduleEditor({
         mode={id ? "edit" : "create"}
         cancel={
           <a className="schedule-cancel" href={cancel}>
-            Cancel
+            {tr("Cancel")}
           </a>
         }
       >
@@ -95,15 +98,15 @@ export async function ScheduleEditor({
         <section className="schedule-sheet">
           <div className="schedule-title-label">
             {weekly ? <Repeat2 size={17} /> : <CalendarDays size={17} />}
-            <label htmlFor="schedule-title">Title</label>
-            {id && <span>{weekly ? "Recurring" : "One-off"}</span>}
+            <label htmlFor="schedule-title">{tr("Title")}</label>
+            {id && <span>{weekly ? tr("Recurring") : tr("One-off")}</span>}
           </div>
           <input
             id="schedule-title"
             name="title"
             required
             maxLength={1000}
-            placeholder="What’s on your schedule?"
+            placeholder={tr("What’s on your schedule?")}
             lang={planningLanguage(source?.title ?? "")}
             defaultValue={source?.title}
           />
@@ -117,29 +120,31 @@ export async function ScheduleEditor({
                 entry={id && source?.kind === "one-off" ? source : undefined}
                 pending={pending}
               />
-              <p className="schedule-hint">Leave the start date blank to keep this in Pending dates.</p>
+              <p className="schedule-hint">
+                {tr("Leave the start date blank to keep this in Pending dates.")}
+              </p>
             </>
           }
           weekly={
             <div className="schedule-timing">
               <fieldset className="schedule-pills">
-                <legend>Repeat on</legend>
+                <legend>{tr("Repeat on")}</legend>
                 {Object.entries(scheduleWeekdayLabels).map(([key, name]) => (
                   <label key={key}>
                     <input
                       type="checkbox"
                       name="weekdays"
                       value={key}
-                      aria-label={name}
+                      aria-label={tr(name)}
                       defaultChecked={weekly?.weekdays.some((day) => day === key)}
                     />
-                    {name.slice(0, 3)}
+                    {tr.zh ? tr(name).replace("星期", "周") : name.slice(0, 3)}
                   </label>
                 ))}
               </fieldset>
               <div className="schedule-pair">
                 <label className="diary-field">
-                  Starts on (optional)
+                  {tr("Starts on (optional)")}
                   <input
                     type="date"
                     name="startsOn"
@@ -149,7 +154,7 @@ export async function ScheduleEditor({
                   />
                 </label>
                 <label className="diary-field">
-                  Ends on (optional)
+                  {tr("Ends on (optional)")}
                   <input
                     type="date"
                     name="weeklyEnd"
@@ -160,7 +165,7 @@ export async function ScheduleEditor({
                 </label>
               </div>
               <fieldset className="schedule-switch">
-                <legend>Status</legend>
+                <legend>{tr("Status")}</legend>
                 <label>
                   <input
                     type="radio"
@@ -168,7 +173,7 @@ export async function ScheduleEditor({
                     value="confirmed"
                     defaultChecked={weekly?.status !== "trial"}
                   />
-                  Confirmed
+                  {tr("Confirmed")}
                 </label>
                 <label>
                   <input
@@ -177,11 +182,11 @@ export async function ScheduleEditor({
                     value="trial"
                     defaultChecked={weekly?.status === "trial"}
                   />
-                  Trial
+                  {tr("Trial")}
                 </label>
               </fieldset>
               <p className="schedule-hint">
-                Only confirmed occurrences appear on Overview. Weekly schedules require a time.
+                {tr("Only confirmed occurrences appear on Overview. Weekly schedules require a time.")}
               </p>
             </div>
           }
@@ -189,24 +194,24 @@ export async function ScheduleEditor({
             <>
               <div className="schedule-pair">
                 <label className="diary-field">
-                  Time
+                  {tr("Time")}
                   <input
                     name="time"
                     maxLength={2000}
                     defaultValue={source?.time}
                     lang={planningLanguage(source?.time ?? "")}
-                    placeholder="14:00–16:00 or Evening"
+                    placeholder={tr("14:00–16:00 or Evening")}
                   />
                 </label>
                 <label className="diary-field">
-                  Location
+                  {tr("Location")}
                   <input
                     name="location"
                     list="schedule-locations"
                     maxLength={4000}
                     defaultValue={source?.location}
                     lang={planningLanguage(source?.location ?? "")}
-                    placeholder="Place or meeting platform"
+                    placeholder={tr("Place or meeting platform")}
                   />
                 </label>
               </div>
@@ -224,7 +229,7 @@ export async function ScheduleEditor({
                       value={key}
                       defaultChecked={source?.tags.some((tag) => tag === key)}
                     />
-                    {name}
+                    {tr(name)}
                   </label>
                 ))}
                 {Array.from(tagOptions.values(), (name) => (
@@ -246,10 +251,10 @@ export async function ScheduleEditor({
               className="schedule-course"
               open={!!(weekly?.instructor || weekly?.section || weekly?.tags.includes("course"))}
             >
-              <summary>Course details</summary>
+              <summary>{tr("Course details")}</summary>
               <div className="schedule-pair">
                 <label className="diary-field">
-                  Instructor
+                  {tr("Instructor")}
                   <input
                     name="instructor"
                     maxLength={1000}
@@ -258,7 +263,7 @@ export async function ScheduleEditor({
                   />
                 </label>
                 <label className="diary-field">
-                  Section
+                  {tr("Section")}
                   <input
                     name="section"
                     maxLength={500}
@@ -280,18 +285,18 @@ export async function ScheduleEditor({
                 {(source?.links?.length ? source.links : [{ href: "", label: "" }]).map((link, index) => (
                   <div key={index} className="schedule-link-fields">
                     <label className="diary-field">
-                      Link label
+                      {tr("Link label")}
                       <input
                         name="label"
                         list="schedule-labels"
-                        placeholder="Event email"
+                        placeholder={tr("Event email")}
                         maxLength={500}
                         defaultValue={link.label}
                         lang={planningLanguage(link.label)}
                       />
                     </label>
                     <label className="diary-field">
-                      URL
+                      {tr("URL")}
                       <input
                         name="href"
                         type="url"
@@ -310,13 +315,13 @@ export async function ScheduleEditor({
           <div className="diary-field markdown-editor">
             <div className="markdown-field-heading">
               <h2>
-                <label htmlFor="schedule-note">Notes</label>
+                <label htmlFor="schedule-note">{tr("Notes")}</label>
               </h2>
               <div className="markdown-format">
-                <label htmlFor="schedule-note-format">Format</label>
+                <label htmlFor="schedule-note-format">{tr("Format")}</label>
                 <select id="schedule-note-format" name="noteFormat" defaultValue={format}>
                   <option value="markdown">Markdown</option>
-                  <option value="plain">Plain text</option>
+                  <option value="plain">{tr("Plain text")}</option>
                 </select>
               </div>
             </div>
@@ -328,7 +333,7 @@ export async function ScheduleEditor({
               maxLength={40000}
               defaultValue={source?.note}
               lang={planningLanguage(source?.note ?? "")}
-              placeholder="Preparation, directions or anything else to remember…"
+              placeholder={tr("Preparation, directions or anything else to remember…")}
             />
           </div>
         </section>

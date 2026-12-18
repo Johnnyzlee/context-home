@@ -1,23 +1,13 @@
+import { getTranslations, useTranslations } from "@/lib/i18n/server";
 import Link from "next/link";
-import {
-  CalendarRange,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  MessageSquareText,
-  Plus,
-} from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight, Database, MessageSquareText, Plus } from "lucide-react";
 
 import { DiaryCreateForm } from "@/components/diary-create-form";
 import { DiaryEntryCard } from "@/components/diary-entry";
 import { PageHeading } from "@/components/knowledge-ui";
 import { requireSession } from "@/lib/auth-server";
 import { dateKeyInHongKong } from "@/lib/calendar";
-import {
-  DiaryError,
-  getDiaryPage,
-  isDiaryStorageConfigured,
-} from "@/lib/diary";
+import { DiaryError, getDiaryPage, isDiaryStorageConfigured } from "@/lib/diary";
 
 type DiaryPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -49,8 +39,8 @@ function requestedPage(value: string | undefined) {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
-function archiveLabel(period: string) {
-  return new Intl.DateTimeFormat("en-US", {
+function archiveLabel(period: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     timeZone: "UTC",
     year: "numeric",
     month: "long",
@@ -73,20 +63,34 @@ function diaryHref(page: number, period?: string) {
 }
 
 function DiaryStorageCard({ configured }: { configured: boolean }) {
+  const tr = useTranslations();
   return (
     <section className="knowledge-card diary-storage-card">
-      <span className="diary-storage-icon" aria-hidden="true"><Database /></span>
+      <span className="diary-storage-icon" aria-hidden="true">
+        <Database />
+      </span>
       <div>
-        <h2>{configured ? "Diary storage is not ready" : "Connect private diary storage"}</h2>
+        <h2>{configured ? tr("Diary storage is not ready") : tr("Connect private diary storage")}</h2>
         <p>
           {configured
-            ? "The database connection exists, but the Diary tables could not be read. Apply the committed migration and try again."
-            : "Diary entries need durable private storage. Connect a Neon Postgres database before creating the first entry."}
+            ? tr(
+                "The database connection exists, but the Diary tables could not be read. Apply the committed migration and try again.",
+              )
+            : tr(
+                "Diary entries need durable private storage. Connect a Neon Postgres database before creating the first entry.",
+              )}
         </p>
         <ol>
-          <li>Create a dedicated Neon database and configure the server as described in the setup guide.</li>
-          <li>Use a separate runtime account for <code>DATABASE_URL</code>.</li>
-          <li>Run <code>npm run db:migrate</code>, then restart the app.</li>
+          <li>
+            {tr("Create a dedicated Neon database and configure the server as described in the setup guide.")}
+          </li>
+          <li>
+            {tr("Use a separate runtime account for")} <code>DATABASE_URL</code>.
+          </li>
+          <li>
+            {tr("Run")} <code>npm run db:migrate</code>
+            {tr(", then restart the app.")}
+          </li>
         </ol>
       </div>
     </section>
@@ -94,6 +98,7 @@ function DiaryStorageCard({ configured }: { configured: boolean }) {
 }
 
 export default async function DiaryPage({ searchParams }: DiaryPageProps) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const params = await searchParams;
   const period = firstValue(params.period);
@@ -106,10 +111,16 @@ export default async function DiaryPage({ searchParams }: DiaryPageProps) {
     return (
       <div className="page-stack">
         <PageHeading
-          eyebrow="PRIVATE JOURNAL"
-          title="Diary"
-          description="Write dated private entries and continue the conversation with messages to yourself."
-          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner view</span>}
+          eyebrow={tr("PRIVATE JOURNAL")}
+          title={tr("Diary")}
+          description={tr(
+            "Write dated private entries and continue the conversation with messages to yourself.",
+          )}
+          actions={
+            <span className="count-chip">
+              <MessageSquareText aria-hidden="true" /> {tr("Owner view")}
+            </span>
+          }
         />
         <DiaryStorageCard configured={false} />
       </div>
@@ -128,10 +139,16 @@ export default async function DiaryPage({ searchParams }: DiaryPageProps) {
     return (
       <div className="page-stack">
         <PageHeading
-          eyebrow="PRIVATE JOURNAL"
-          title="Diary"
-          description="Write dated private entries and continue the conversation with messages to yourself."
-          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner view</span>}
+          eyebrow={tr("PRIVATE JOURNAL")}
+          title={tr("Diary")}
+          description={tr(
+            "Write dated private entries and continue the conversation with messages to yourself.",
+          )}
+          actions={
+            <span className="count-chip">
+              <MessageSquareText aria-hidden="true" /> {tr("Owner view")}
+            </span>
+          }
         />
         <DiaryStorageCard configured />
       </div>
@@ -141,89 +158,106 @@ export default async function DiaryPage({ searchParams }: DiaryPageProps) {
   return (
     <div className="page-stack diary-page">
       <PageHeading
-        eyebrow="PRIVATE JOURNAL"
-        title="Diary"
-        description="Write dated private entries and continue the conversation with messages to yourself. Entry dates and posting times stay independent."
+        eyebrow={tr("PRIVATE JOURNAL")}
+        title={tr("Diary")}
+        description={tr(
+          "Write dated private entries and continue the conversation with messages to yourself. Entry dates and posting times stay independent.",
+        )}
         actions={
           <span className="count-chip">
             <MessageSquareText aria-hidden="true" />
-            {diary.totalCount} {diary.totalCount === 1 ? "entry" : "entries"}
+            {diary.totalCount} {diary.totalCount === 1 ? tr("entry") : tr("entries")}
           </span>
         }
       />
 
       {status && statusMessages[status] ? (
         <p className="diary-feedback diary-feedback-success" role="status">
-          {statusMessages[status]}
+          {tr(statusMessages[status])}
         </p>
       ) : null}
       {error && errorMessages[error] ? (
         <p className="diary-feedback diary-feedback-error" role="alert">
-          {errorMessages[error]}
+          {tr(errorMessages[error])}
         </p>
       ) : null}
 
       <details className="knowledge-card diary-composer" open={diary.totalCount === 0}>
-        <summary><Plus aria-hidden="true" /> New entry</summary>
+        <summary>
+          <Plus aria-hidden="true" /> {tr("New entry")}
+        </summary>
         <DiaryCreateForm defaultDate={dateKeyInHongKong(new Date())} />
       </details>
 
-      <section aria-label="Diary archive">
+      <section aria-label={tr("Diary archive")}>
         <div className="diary-toolbar">
           <form action="/diary" className="diary-filter-form" method="get">
-            <label htmlFor="diary-period"><CalendarRange aria-hidden="true" /> Archive</label>
+            <label htmlFor="diary-period">
+              <CalendarRange aria-hidden="true" /> {tr("Archive")}
+            </label>
             <select id="diary-period" name="period" defaultValue={diary.period ?? ""}>
-              <option value="">All dates</option>
+              <option value="">{tr("All dates")}</option>
               {diary.archivePeriods.map((archivePeriod) => (
                 <option value={archivePeriod.period} key={archivePeriod.period}>
-                  {archiveLabel(archivePeriod.period)} ({archivePeriod.count})
+                  {archiveLabel(archivePeriod.period, tr.locale)} ({archivePeriod.count})
                 </option>
               ))}
             </select>
-            <button className="diary-button diary-button-secondary" type="submit">Filter</button>
-            {diary.period ? <Link className="diary-clear-filter" href="/diary">Clear</Link> : null}
+            <button className="diary-button diary-button-secondary" type="submit">
+              {tr("Filter")}
+            </button>
+            {diary.period ? (
+              <Link className="diary-clear-filter" href="/diary">
+                {tr("Clear")}
+              </Link>
+            ) : null}
           </form>
           <span className="diary-result-count">
-            {diary.totalCount} {diary.totalCount === 1 ? "result" : "results"}
+            {diary.totalCount} {diary.totalCount === 1 ? tr("result") : tr("results")}
           </span>
         </div>
 
         {diary.entries.length > 0 ? (
           <div className="diary-entry-list">
             {diary.entries.map((entry) => (
-              <DiaryEntryCard
-                entry={entry}
-                page={diary.page}
-                period={diary.period}
-                key={entry.id}
-              />
+              <DiaryEntryCard entry={entry} page={diary.page} period={diary.period} key={entry.id} />
             ))}
           </div>
         ) : (
           <div className="knowledge-card empty-state">
             <MessageSquareText aria-hidden="true" />
-            <h2>{diary.period ? "No entries in this month" : "No diary entries yet"}</h2>
+            <h2>{diary.period ? tr("No entries in this month") : tr("No diary entries yet")}</h2>
             <p>
               {diary.period
-                ? "Clear the archive filter or choose another month."
-                : "Create an entry whenever you have something to leave for yourself."}
+                ? tr("Clear the archive filter or choose another month.")
+                : tr("Create an entry whenever you have something to leave for yourself.")}
             </p>
           </div>
         )}
 
         {diary.totalPages > 1 ? (
-          <nav className="diary-pagination" aria-label="Diary pages">
+          <nav className="diary-pagination" aria-label={tr("Diary pages")}>
             {diary.page > 1 ? (
               <Link href={diaryHref(diary.page - 1, diary.period)} rel="prev">
-                <ChevronLeft aria-hidden="true" /> Previous
+                <ChevronLeft aria-hidden="true" /> {tr("Previous")}
               </Link>
-            ) : <span aria-disabled="true"><ChevronLeft aria-hidden="true" /> Previous</span>}
-            <strong>Page {diary.page} of {diary.totalPages}</strong>
+            ) : (
+              <span aria-disabled="true">
+                <ChevronLeft aria-hidden="true" /> {tr("Previous")}
+              </span>
+            )}
+            <strong>
+              {tr("Page")} {diary.page} {tr("of")} {diary.totalPages}
+            </strong>
             {diary.page < diary.totalPages ? (
               <Link href={diaryHref(diary.page + 1, diary.period)} rel="next">
-                Next <ChevronRight aria-hidden="true" />
+                {tr("Next")} <ChevronRight aria-hidden="true" />
               </Link>
-            ) : <span aria-disabled="true">Next <ChevronRight aria-hidden="true" /></span>}
+            ) : (
+              <span aria-disabled="true">
+                {tr("Next")} <ChevronRight aria-hidden="true" />
+              </span>
+            )}
           </nav>
         ) : null}
       </section>

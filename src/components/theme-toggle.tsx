@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "@/lib/i18n/client";
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect } from "react";
@@ -28,6 +29,7 @@ type ThemeToggleProps = {
 };
 
 export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
+  const tr = useTranslations();
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemChange = (event: MediaQueryListEvent) => {
@@ -53,15 +55,15 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       className={`icon-button${showLabel ? " icon-button-labeled" : ""}`}
       type="button"
       onClick={toggleTheme}
-      aria-label="Toggle light or dark theme"
-      title="Toggle light or dark theme"
+      aria-label={tr("Toggle light or dark theme")}
+      title={tr("Toggle light or dark theme")}
     >
       <Moon className="theme-icon-light" aria-hidden="true" />
       <Sun className="theme-icon-dark" aria-hidden="true" />
       {showLabel ? (
         <>
-          <span className="theme-label-light">Light</span>
-          <span className="theme-label-dark">Dark</span>
+          <span className="theme-label-light">{tr("Light")}</span>
+          <span className="theme-label-dark">{tr("Dark")}</span>
         </>
       ) : null}
     </button>

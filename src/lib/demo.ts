@@ -7,6 +7,8 @@ import { dateKeyInHongKong } from "@/lib/calendar";
 import { closedPolicy } from "@/lib/agents/policy";
 import { isDemo } from "@/lib/database-config";
 import { resolveDate } from "@/lib/radar-dates";
+import { knowledgeFiles } from "@/content/files";
+import { sample } from "@/lib/demo-language";
 import { demoAgent, demoThread } from "@/lib/demo-links";
 
 async function initialize() {
@@ -55,22 +57,8 @@ async function initialize() {
           "Discuss the draft budget after the guests leave. Finish by 15:45.",
           "Team",
         ],
-        [
-          2,
-          "Collect the birthday cake",
-          "11:30",
-          "Corner bakery",
-          "Bring the reusable cake box.",
-          "Family",
-        ],
-        [
-          3,
-          "Repair café",
-          "14:00",
-          "Workshop 4",
-          "Bring the small radio with the loose dial.",
-          "Community",
-        ],
+        [2, "Collect the birthday cake", "11:30", "Corner bakery", "Bring the reusable cake box.", "Family"],
+        [3, "Repair café", "14:00", "Workshop 4", "Bring the small radio with the loose dial.", "Community"],
         [
           5,
           "Community listening walk",
@@ -79,14 +67,7 @@ async function initialize() {
           "Leave the last five minutes for sharing sounds.",
           "Listening walk",
         ],
-        [
-          6,
-          "Return the recording kit",
-          "11:00",
-          "Tool library",
-          "Check both memory cards first.",
-          "Errands",
-        ],
+        [6, "Return the recording kit", "11:00", "Tool library", "Check both memory cards first.", "Errands"],
         [
           8,
           "Train to Harbor Bay",
@@ -124,7 +105,15 @@ async function initialize() {
         await db.query(
           `INSERT INTO schedule_entries(id,kind,title,event_date,time_text,location,note,tags,custom_tags)
            VALUES ($1,'one-off',$2,$3,$4,$5,$6,'{}',ARRAY[$7]::text[])`,
-          ["event-" + randomUUID(), title, day(offset), time, location, note, tag],
+          [
+            "event-" + randomUUID(),
+            sample(title),
+            day(offset),
+            time,
+            sample(location),
+            sample(note),
+            sample(tag),
+          ],
         );
       }
 
@@ -177,7 +166,7 @@ async function initialize() {
             : [
                 resolveDate({
                   id: randomUUID(),
-                  label,
+                  label: sample(label),
                   date: day(offset),
                   time: "12:00",
                   zone: "",
@@ -189,22 +178,25 @@ async function initialize() {
           `INSERT INTO radar_items(id,title,category,location,notes,dates,tags)
            VALUES (gen_random_uuid(),$1,$2,$3,$4,$5,ARRAY[$6]::text[])`,
           [
-            title,
-            category,
-            location,
-            notes,
+            sample(title),
+            sample(category),
+            sample(location),
+            sample(notes),
             JSON.stringify(dates),
-            title.includes("pottery") || title.includes("film") ? "Weekend" : "Sound",
+            sample(title.includes("pottery") || title.includes("film") ? "Weekend" : "Sound"),
           ],
         );
       }
 
       await db.query(
         `INSERT INTO workspace_threads(id,title,description,content_format,created_at)
-         VALUES ($1,'Community listening walk',$2,'markdown',now()-interval '6 days')`,
+         VALUES ($1,$3,$2,'markdown',now()-interval '6 days')`,
         [
           demoThread,
-          "Twelve neighbors, three stops and one minute of quiet at each. Keep the route step-free and finish before dusk.",
+          sample(
+            "Twelve neighbors, three stops and one minute of quiet at each. Keep the route step-free and finish before dusk.",
+          ),
+          sample("Community listening walk"),
         ],
       );
       const events = [
@@ -231,110 +223,211 @@ async function initialize() {
         await db.query(
           `INSERT INTO thread_events(id,thread_id,kind,title,body,event_date,content_format,created_at,updated_at)
            VALUES (gen_random_uuid(),$1,$2,$3,$4,$5,'markdown',now()+$6::int*interval '1 day',now()+$6::int*interval '1 day')`,
-          [demoThread, kind, title, body, day(offset), offset],
+          [demoThread, kind, sample(title), sample(body), day(offset), offset],
         );
       }
       await db.query(
-        `WITH tag AS (INSERT INTO thread_tags(id,name) VALUES(gen_random_uuid(),'Field notes') RETURNING id)
+        `WITH tag AS (INSERT INTO thread_tags(id,name) VALUES(gen_random_uuid(),$2) RETURNING id)
          INSERT INTO thread_tag_assignments(thread_id,tag_id) SELECT $1,id FROM tag`,
-        [demoThread],
+        [demoThread, sample("Field notes")],
       );
       await db.query(
         `WITH review AS (
           INSERT INTO workspace_threads(id,title,description,status,created_at,updated_at)
-          VALUES (gen_random_uuid(),'Make design reviews shorter','Try a 45-minute meeting with a written agenda.','waiting',now()-interval '5 days',now()-interval '1 day')
+          VALUES (gen_random_uuid(),$3,$4,'waiting',now()-interval '5 days',now()-interval '1 day')
           RETURNING id)
          INSERT INTO thread_events(id,thread_id,kind,title,body,event_date,created_at,updated_at)
-         SELECT gen_random_uuid(),id,'update','End by 15:45',$1,$2,now()-interval '1 day',now()-interval '1 day' FROM review`,
+         SELECT gen_random_uuid(),id,'update',$5,$1,$2,now()-interval '1 day',now()-interval '1 day' FROM review`,
         [
-          "A teammate has school pickup. Send the mockups in advance and use the meeting for the two decisions the team needs to make.",
+          sample(
+            "A teammate has school pickup. Send the mockups in advance and use the meeting for the two decisions the team needs to make.",
+          ),
           day(-1),
+          sample("Make design reviews shorter"),
+          sample("Try a 45-minute meeting with a written agenda."),
+          sample("End by 15:45"),
         ],
       );
       await db.query(
         `INSERT INTO wallet_subscriptions(id,service,plan,amount,currency,billing_interval,billing_unit,auto_renew,date,notes)
-         VALUES (gen_random_uuid(),'Photo storage','Family',6,'USD',1,'month',true,$1,'Check how much space we use before renewing.'),
-         (gen_random_uuid(),'Language club','Trial',0,'USD',2,'week',false,$2,'Decide after the last conversation class.')`,
-        [day(11), day(3)],
+         VALUES (gen_random_uuid(),$3,$4,6,'USD',1,'month',true,$1,$5),
+         (gen_random_uuid(),$6,$7,0,'USD',2,'week',false,$2,$8)`,
+        [
+          day(11),
+          day(3),
+          sample("Photo storage"),
+          sample("Family"),
+          sample("Check how much space we use before renewing."),
+          sample("Language club"),
+          sample("Trial"),
+          sample("Decide after the last conversation class."),
+        ],
       );
       await db.query(
         `WITH entry AS (
            INSERT INTO diary_entries(id, diary_date, body, created_at, updated_at)
            VALUES (gen_random_uuid(),$1,$2,now()-interval '1 day',now()-interval '1 day') RETURNING id
          ) INSERT INTO diary_messages(id, entry_id, body)
-           SELECT gen_random_uuid(), id, 'Tried it on the train. For once I noticed the pause between two announcements.' FROM entry`,
+           SELECT gen_random_uuid(), id, $3 FROM entry`,
         [
           day(-1),
-          "I kept trying to identify every sound on the walk home. Tomorrow I want to try listening without naming anything.",
+          sample(
+            "I kept trying to identify every sound on the walk home. Tomorrow I want to try listening without naming anything.",
+          ),
+          sample("Tried it on the train. For once I noticed the pause between two announcements."),
         ],
       );
       await db.query(
         `WITH progress AS (
            INSERT INTO career_application_progress(application_id,current_status,next_step,history)
-           VALUES ($1,'Portfolio chat confirmed','Choose two clips cleared for sharing.',$2::jsonb)
+           VALUES ($1,$3,$4,$2::jsonb)
            RETURNING application_id
          ) INSERT INTO career_web_applications(application_id,organization,role_title,track,creation_hash)
-           SELECT application_id,'Harbor Radio','Sound editor','Part-time',
+           SELECT application_id,$5,$6,$7,
                   encode(sha256(convert_to(application_id,'UTF8')),'hex') FROM progress`,
         [
           "web-" + randomUUID(),
           JSON.stringify([
-            { date: day(-6), description: "Met the producer at the community radio open day." },
-            { date: day(-2), description: "The studio asked for two short examples of field recording." },
+            { date: day(-6), description: sample("Met the producer at the community radio open day.") },
+            {
+              date: day(-2),
+              description: sample("The studio asked for two short examples of field recording."),
+            },
           ]),
+          sample("Portfolio chat confirmed"),
+          sample("Choose two clips cleared for sharing."),
+          sample("Harbor Radio"),
+          sample("Sound editor"),
+          sample("Part-time"),
         ],
       );
-      await db.exec(`INSERT INTO inventory_items(id,name,category,model,location,notes) VALUES
-        (gen_random_uuid(),'Stereo microphone','Recording kit','Stereo XY','Blue pouch','Pack the windscreen for outdoor stops.'),
-        (gen_random_uuid(),'Rechargeable batteries','Recording kit','AA · 4 pack','Desk drawer','Two charged pairs.'),
-        (gen_random_uuid(),'Travel adapter','Travel','Universal · Dual USB-C','Front pocket of the blue suitcase','Pack it with the charger.'),
-        (gen_random_uuid(),'Spare bike lights','Cycling','Front and rear set','Hall cupboard','Charge before a night ride.'),
-        (gen_random_uuid(),'Pocket radio','Audio','Portable FM','Window shelf','The tuning dial needs a new screw.')`);
+      await db.query(
+        `WITH card AS (
+           INSERT INTO wallet_cards(id,name,card_type,currency)
+           VALUES (gen_random_uuid(),$1,'credit','USD') RETURNING id
+         ) INSERT INTO wallet_card_bills(id,card_id,bill_month,due_on,amount,currency)
+           SELECT gen_random_uuid(),id,$2,$3,48,'USD' FROM card`,
+        [sample("Everyday card"), day(0).slice(0, 7), day(10)],
+      );
+      const items = [
+        [
+          "Portable projector",
+          "Film night",
+          "Beam P2 · v2",
+          "Living room shelf",
+          "HDMI in · 1080p · 3.5 mm out",
+          "Tested with the laptop and the mini speaker.",
+        ],
+        [
+          "Mini speaker",
+          "Film night",
+          "Echo S1",
+          "Desk drawer",
+          "3.5 mm in · AUX cable included",
+          "Use the wired input to keep dialogue in sync.",
+        ],
+        [
+          "Laptop",
+          "Film night",
+          "Notebook N14",
+          "Desk",
+          "HDMI out · HDMI cable in sleeve",
+          "Use the projector as a second screen.",
+        ],
+        [
+          "Stereo microphone",
+          "Recording kit",
+          "Stereo XY",
+          "Blue pouch",
+          "",
+          "Pack the windscreen for outdoor stops.",
+        ],
+        ["Rechargeable batteries", "Recording kit", "AA · 4 pack", "Desk drawer", "", "Two charged pairs."],
+        [
+          "Travel adapter",
+          "Travel",
+          "Universal · Dual USB-C",
+          "Front pocket of the blue suitcase",
+          "",
+          "Pack it with the charger.",
+        ],
+        [
+          "Spare bike lights",
+          "Cycling",
+          "Front and rear set",
+          "Hall cupboard",
+          "",
+          "Charge before a night ride.",
+        ],
+      ];
+      for (const item of items) {
+        await db.query(
+          `INSERT INTO inventory_items(id,name,category,model,location,specifications,notes)
+           VALUES (gen_random_uuid(),$1,$2,$3,$4,$5,$6)`,
+          item.map(sample),
+        );
+      }
 
-      const week = { ...closedPolicy, read: "window", create: "review", fields: ["time", "location"] };
+      for (const [name, description, content] of knowledgeFiles.slice().reverse()) {
+        await db.query(
+          `INSERT INTO private_files(environment,name,description,content)
+           VALUES ('development',$1,$2,convert_to($3,'UTF8'))`,
+          [name, description, content],
+        );
+      }
+
+      const propose = { ...closedPolicy, create: "review", fields: ["time"] };
       const agents = [
         [
           demoAgent,
           "Muse",
-          week,
-          { threads: "read" },
+          { ...propose, days: 14 },
+          { wallet: "read" },
           process.env.CONTEXT_HOME_DEMO_DIGEST,
-          "Listening walk",
-          "Read the change of venue and suggest a step-free access check.",
+          "Subscriptions and bills",
+          "Review renewals before a bill is due. No calendar reads or payments.",
         ],
         [
           randomUUID(),
           "小豆",
-          { ...week, fields: ["time"] },
+          { ...propose, read: "window" },
           {},
           process.env.CONTEXT_HOME_DEMO_DOU,
-          "Meeting prep",
-          "Set aside 20 minutes before the design review. No locations or meeting notes.",
+          "Everyday planning",
+          "Help me prepare for meetings. No locations or meeting notes.",
         ],
         [
           randomUUID(),
           "Hermes",
-          { ...week, days: 14 },
-          {},
+          { ...closedPolicy, days: 14, read: "window", fields: ["time", "location"], create: "allow" },
+          { threads: "read", inventory: "read" },
           process.env.CONTEXT_HOME_DEMO_HERMES,
-          "Travel planning",
-          "Suggest a meeting point 30 minutes before the train departs.",
+          "Plans and equipment",
+          "Add agreed plans directly. Look for equipment I already own.",
         ],
         [
           randomUUID(),
           "Grok Bot",
-          closedPolicy,
-          { radar: "read" },
+          propose,
+          { career: "read" },
           process.env.CONTEXT_HOME_DEMO_GROK,
-          "Weekend ideas",
-          "Read the Radar watchlist, including archived ideas. No calendar access.",
+          "Interview preparation",
+          "Suggest a preparation slot without putting an employer on my calendar.",
         ],
       ] as const;
       for (const [id, name, policy, access, digest, task, notes] of agents) {
         await db.query(
           `INSERT INTO workspace_agents(id,environment,name,policy,module_access,key_digest,expires_at,runtime,connection,setup_notes)
            VALUES ($1,'development',$2,$3,$4,$5,now()+interval '12 hours','local',$6,$7)`,
-          [id, name, policy, access, digest, task, notes + " Local script only. No model is connected."],
+          [
+            id,
+            name,
+            policy,
+            access,
+            digest,
+            sample(task),
+            sample(notes) + sample(" Local script only. No model is connected."),
+          ],
         );
       }
     });

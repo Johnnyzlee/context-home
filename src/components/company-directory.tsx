@@ -1,4 +1,5 @@
 import "server-only";
+import { getTranslations } from "@/lib/i18n/server";
 import { requireSession } from "@/lib/auth-server";
 import type { ResearchArea } from "@/lib/research-areas";
 import {
@@ -28,11 +29,11 @@ export default async function CompanyDirectory({
   searchParams: Promise<Params>;
   area: ResearchArea;
 }) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { root, title, actions } = area;
   const p = await searchParams;
-  const value = (key: string) =>
-    typeof p[key] === "string" ? p[key].trim() : "";
+  const value = (key: string) => (typeof p[key] === "string" ? p[key].trim() : "");
   const q = value("q").slice(0, 200),
     location = value("location").slice(0, 100),
     role = value("role").slice(0, 100);
@@ -71,77 +72,63 @@ export default async function CompanyDirectory({
     return root + (query.size ? "?" + query : "");
   };
   const back = href(data.page);
-  const detail = (id: string) =>
-    `${root}/${id}?back=${encodeURIComponent(back)}`;
+  const detail = (id: string) => `${root}/${id}?back=${encodeURIComponent(back)}`;
   return (
     <div className="page-stack quant-page">
       <a className="text-link" href="/career">
-        ← Career
+        {tr("← Career")}
       </a>
       <header className="page-heading">
         <div>
-          <p className="page-eyebrow">CAREER</p>
-          <h1>{title}</h1>
+          <p className="page-eyebrow">{tr("CAREER")}</p>
+          <h1>{tr(title)}</h1>
         </div>
-        <QuantDialog label="Add company" trigger="＋ Add company">
+        <QuantDialog label={tr("Add company")} trigger={tr("＋ Add company")}>
           <CompanyForm actions={actions} back={back} />
         </QuantDialog>
       </header>
       <QuantErrorNotice code={value("error")} />
-      <nav className="position-views" aria-label="Research views">
+      <nav className="position-views" aria-label={tr("Research views")}>
         {Object.entries(researchViews).map(([key, label]) => (
           <a
             key={key}
             href={key === "all" ? root : root + "?view=" + key}
             aria-current={key === view ? "page" : undefined}
           >
-            {label}
+            {tr(label)}
           </a>
         ))}
       </nav>
-      <form
-        className="quant-filters research-filters"
-        action={root}
-        method="get"
-      >
+      <form className="quant-filters research-filters" action={root} method="get">
         <input type="hidden" name="view" value={view} />
         <label className="diary-field quant-search">
-          <span>{directory ? "Search companies" : "Search positions"}</span>
+          <span>{directory ? tr("Search companies") : tr("Search positions")}</span>
           <input
             name="q"
             type="search"
             defaultValue={q}
             maxLength={200}
             placeholder={
-              directory
-                ? "Company, background, website…"
-                : "Company, title, requirements…"
+              directory ? tr("Company, background, website…") : tr("Company, title, requirements…")
             }
           />
         </label>
         {result.mode === "companies" ? (
           <>
             <label className="diary-field">
-              <span>Company location</span>
+              <span>{tr("Company location")}</span>
               <select name="location" defaultValue={location}>
-                <option value="">All locations</option>
-                {[
-                  ...new Set([
-                    ...data.locations,
-                    ...(location ? [location] : []),
-                  ]),
-                ].map((x) => (
+                <option value="">{tr("All locations")}</option>
+                {[...new Set([...data.locations, ...(location ? [location] : [])])].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
             </label>
             <label className="diary-field">
-              <span>Company roles</span>
+              <span>{tr("Company roles")}</span>
               <select name="role" defaultValue={role}>
-                <option value="">All roles</option>
-                {[
-                  ...new Set([...result.data.roles, ...(role ? [role] : [])]),
-                ].map((x) => (
+                <option value="">{tr("All roles")}</option>
+                {[...new Set([...result.data.roles, ...(role ? [role] : [])])].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
@@ -150,8 +137,8 @@ export default async function CompanyDirectory({
         ) : (
           <>
             <PositionFilter
-              label="Job location"
-              emptyLabel="All locations"
+              label={tr("Job location")}
+              emptyLabel={tr("All locations")}
               initialCount={locations.length}
             >
               {[...new Set([...data.locations, ...locations])].map((name) => (
@@ -165,57 +152,43 @@ export default async function CompanyDirectory({
                   <span lang={quantLang(name)}>{name}</span>
                 </label>
               ))}
-              {!data.locations.length && !locations.length && (
-                <p>No locations recorded.</p>
-              )}
+              {!data.locations.length && !locations.length && <p>{tr("No locations recorded.")}</p>}
             </PositionFilter>
             <PositionFilter
-              label="Job type"
-              emptyLabel="All job types"
+              label={tr("Job type")}
+              emptyLabel={tr("All job types")}
               initialCount={tracks.length}
             >
               {Object.entries(positionTracks).map(([key, name]) => (
                 <label key={key}>
-                  <input
-                    type="checkbox"
-                    name="track"
-                    value={key}
-                    defaultChecked={tracks.includes(key)}
-                  />
-                  <span>{name}</span>
+                  <input type="checkbox" name="track" value={key} defaultChecked={tracks.includes(key)} />
+                  <span>{tr(name)}</span>
                 </label>
               ))}
             </PositionFilter>
           </>
         )}
-        <button className="diary-button diary-button-secondary">Filter</button>
-        <a
-          className="text-link"
-          href={directory ? root + "?view=companies" : root}
-        >
-          Reset
+        <button className="diary-button diary-button-secondary">{tr("Filter")}</button>
+        <a className="text-link" href={directory ? root + "?view=companies" : root}>
+          {tr("Reset")}
         </a>
       </form>
       <p className="quant-count">
         {data.total}{" "}
         {directory
           ? data.total === 1
-            ? "company"
-            : "companies"
+            ? tr("company")
+            : tr("companies")
           : data.total === 1
-            ? "position"
-            : "positions"}
+            ? tr("position")
+            : tr("positions")}
         {result.mode === "positions" &&
-          ` · ${result.data.groups} ${result.data.groups === 1 ? "company" : "companies"}`}
+          ` · ${result.data.groups} ${result.data.groups === 1 ? tr("company") : tr("companies")}`}
       </p>
       {result.mode === "companies" ? (
         <div className="research-companies">
           {result.data.companies.map((c) => (
-            <section
-              key={c.id}
-              id={"company-" + c.id}
-              className="position-heading"
-            >
+            <section key={c.id} id={"company-" + c.id} className="position-heading">
               <div className="company-identity">
                 <h2>
                   <a href={detail(c.id)} lang={quantLang(c.name)}>
@@ -225,10 +198,10 @@ export default async function CompanyDirectory({
                 {c.summary && <p lang={quantLang(c.summary)}>{c.summary}</p>}
               </div>
               <div className="quant-actions">
-                <QuantLink href={c.website} label="Website" />
-                <QuantLink href={c.careers_url} label="Careers" />
+                <QuantLink href={c.website} label={tr("Website")} />
+                <QuantLink href={c.careers_url} label={tr("Careers")} />
                 <a href={detail(c.id) + "#positions"} className="text-link">
-                  Manage positions
+                  {tr("Manage positions")}
                 </a>
               </div>
             </section>
@@ -244,26 +217,22 @@ export default async function CompanyDirectory({
                 </a>
               </h2>
               <a className="text-link" href={detail(c.id) + "#positions"}>
-                Manage positions
+                {tr("Manage positions")}
               </a>
             </div>
             {c.positions.map((job) => (
-              <PositionRow
-                key={job.id}
-                position={job}
-                href={detail(c.id) + "#position-" + job.id}
-              />
+              <PositionRow key={job.id} position={job} href={detail(c.id) + "#position-" + job.id} />
             ))}
           </section>
         ))
       )}
       {!data.total && (
         <section className="knowledge-card quant-empty">
-          <h2>{directory ? "No companies found" : "No matching positions"}</h2>
+          <h2>{directory ? tr("No companies found") : tr("No matching positions")}</h2>
           {!directory && (
             <p>
               <a className="text-link" href={root + "?view=companies"}>
-                Browse all companies to add a position
+                {tr("Browse all companies to add a position")}
               </a>
             </p>
           )}

@@ -1,3 +1,5 @@
+import { getTranslations } from "@/lib/i18n/server";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { isDemo, isPreviewEnvironment } from "@/lib/database-config";
 
@@ -11,6 +13,7 @@ const errorMessages: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const tr = await getTranslations();
   const demo = isDemo();
   const { error } = await searchParams;
   const message = error && Object.hasOwn(errorMessages, error) ? errorMessages[error] : undefined;
@@ -18,36 +21,37 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="login-page">
       <div className="login-theme-control">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <section className="login-form-panel">
         <div className="login-card" aria-labelledby="login-title">
           <div className="login-card-heading">
             {isPreviewEnvironment() ? (
-              <p className="login-preview-label">Preview · Test workspace</p>
+              <p className="login-preview-label">{tr("Preview · Test workspace")}</p>
             ) : null}
-            <h1 id="login-title">Welcome to Context Home.</h1>
+            <h1 id="login-title">{tr("Welcome to Context Home.")}</h1>
             <p>
               {demo
-                ? "Explore a fictional workspace. Changes reset when the demo restarts."
-                : "Sign in to your Personal Workspace. Use a trusted device to stay signed in."}
+                ? tr("Explore a fictional workspace. Changes reset when the demo restarts.")
+                : tr("Sign in to your Personal Workspace. Use a trusted device to stay signed in.")}
             </p>
           </div>
 
           {message ? (
             <p className="form-message" role="alert">
-              {message}
+              {tr(message)}
             </p>
           ) : null}
 
           {demo ? (
             <a className="primary-button" href="/api/dev-login">
-              Open local demo
+              {tr("Open local demo")}
             </a>
           ) : (
             <form className="login-form" action="/api/login" method="post">
               <input type="hidden" name="role" value="owner" />
-              <label htmlFor="password">Owner password</label>
+              <label htmlFor="password">{tr("Owner password")}</label>
               <input
                 id="password"
                 name="password"
@@ -59,7 +63,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                 autoFocus
               />
               <button className="primary-button" type="submit">
-                Enter personal workspace
+                {tr("Enter personal workspace")}
               </button>
             </form>
           )}

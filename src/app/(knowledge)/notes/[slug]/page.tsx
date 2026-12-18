@@ -1,3 +1,4 @@
+import { getTranslations } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 
 import { NoteDetail } from "@/components/note-detail";
@@ -9,6 +10,7 @@ type NotePageProps = {
 };
 
 export default async function NotePage({ params }: NotePageProps) {
+  const tr = await getTranslations();
   await requireSession("owner");
   const { slug } = await params;
   const note = getNoteBySlug(slug);
@@ -17,5 +19,5 @@ export default async function NotePage({ params }: NotePageProps) {
     notFound();
   }
 
-  return <NoteDetail note={note} backHref="/notes" backLabel="Back to Notes" />;
+  return <NoteDetail note={note} backHref="/notes" backLabel={tr("Back to Notes")} />;
 }

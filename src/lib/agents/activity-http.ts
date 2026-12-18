@@ -5,14 +5,14 @@ import type { ActivityHttp } from "@/lib/agents/storage";
 
 const origins = new Set(["https://workspace.example.org", "https://personal.example.org"]);
 const collections = new Set(["schedules", ...resources().map(([name]) => name)]);
-const fixedPaths = new Set(["access", "openapi.json", "snapshot", ...collections]);
+const fixedPaths = new Set(["files", "access", "openapi.json", "snapshot", ...collections]);
 
 function knownPath(path: string, method: string) {
   if (fixedPaths.has(path)) return true;
   const split = path.lastIndexOf("/");
   const base = path.slice(0, split);
   const id = path.slice(split + 1);
-  if (base === "requests") return validId(id);
+  if (base === "requests" || base === "files") return validId(id);
   return method === "PATCH" && collections.has(base) && /^[a-f0-9]{64}$/.test(id);
 }
 

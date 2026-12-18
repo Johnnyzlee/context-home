@@ -13,6 +13,7 @@ const host = "127.0.0.1";
 const listener = createServer();
 listener.listen(0, host);
 await once(listener, "listening");
+const language = process.argv.includes("--zh") ? "zh-CN" : "en";
 const port = listener.address().port;
 await new Promise((resolve) => listener.close(resolve));
 const base = `http://${host}:${port}`;
@@ -31,7 +32,9 @@ const server = spawn(
       NEXT_TELEMETRY_DISABLED: "1",
       NODE_ENV: "development",
       SITE_ENVIRONMENT: "development",
+      CONTEXT_HOME_HOST: "",
       CONTEXT_HOME_DEMO: "1",
+      CONTEXT_HOME_DEMO_LANGUAGE: language,
       CONTEXT_HOME_DEMO_DIGEST: digest(keys.muse),
       CONTEXT_HOME_DEMO_HERMES: digest(keys.hermes),
       CONTEXT_HOME_DEMO_DOU: digest(keys.dou),
@@ -68,9 +71,9 @@ try {
     await wait(250);
     if (attempt === 119) throw new Error("Server did not start");
   }
-  await runExamples(port, keys);
+  await runExamples(port, keys, language);
   console.log(
-    `\n  Open Context Home → ${base}/api/dev-login\n  Try the proposals from Muse, 小豆 and Hermes. Press Ctrl+C to discard the demo.\n`,
+    `\n  Open Context Home → ${base}/api/dev-login?lang=${language}\n  Try proposals from Muse, 小豆 and Grok Bot or find the plans Hermes added. Press Ctrl+C to discard the demo.\n`,
   );
 } catch (error) {
   if (!stopping) {

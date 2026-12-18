@@ -1,13 +1,21 @@
+import { useTranslations } from "@/lib/i18n/server";
 import { Check } from "lucide-react";
 import { planningLanguage } from "@/lib/planning-language";
 import styles from "./pipeline-group.module.css";
 
 type Details = { organization: string; role: string; track: string; location?: string };
-export function ApplicationDetailsFields({ details, passed = false }: { details?: Details; passed?: boolean }) {
+export function ApplicationDetailsFields({
+  details,
+  passed = false,
+}: {
+  details?: Details;
+  passed?: boolean;
+}) {
+  const tr = useTranslations();
   return (
     <>
       <fieldset className={styles.group}>
-        <legend>Pipeline group</legend>
+        <legend>{tr("Pipeline group")}</legend>
         <div className={styles.choices}>
           {[false, true].map((value) => (
             <label key={String(value)}>
@@ -20,14 +28,14 @@ export function ApplicationDetailsFields({ details, passed = false }: { details?
               />
               <span>
                 <Check aria-hidden="true" size={16} strokeWidth={2.5} />
-                {value ? "Passed" : "Active"}
+                {value ? tr("Passed") : tr("Active")}
               </span>
             </label>
           ))}
         </div>
       </fieldset>
       <label className="diary-field">
-        Organization
+        {tr("Organization")}
         <input
           type="text"
           name="organization"
@@ -38,7 +46,7 @@ export function ApplicationDetailsFields({ details, passed = false }: { details?
         />
       </label>
       <label className="diary-field">
-        Role
+        {tr("Role")}
         <input
           type="text"
           name="role"
@@ -49,7 +57,7 @@ export function ApplicationDetailsFields({ details, passed = false }: { details?
         />
       </label>
       <label className="diary-field">
-        Track
+        {tr("Track")}
         <input
           type="text"
           name="track"
@@ -60,7 +68,7 @@ export function ApplicationDetailsFields({ details, passed = false }: { details?
         />
       </label>
       <label className="diary-field">
-        Location (optional)
+        {tr("Location (optional)")}
         <input
           type="text"
           name="location"

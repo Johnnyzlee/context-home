@@ -5,6 +5,7 @@ export function isDemo() {
     process.env.LOCAL_DEV_OWNER_AUTO_LOGIN === "enabled" &&
     process.env.SITE_ENVIRONMENT === "development" &&
     !process.env.DATABASE_URL &&
+    !process.env.CONTEXT_HOME_HOST &&
     !process.env.VERCEL &&
     !process.env.VERCEL_ENV &&
     /^[a-f0-9]{64}$/.test(process.env.CONTEXT_HOME_DEMO_DIGEST ?? "")
@@ -16,6 +17,11 @@ export function siteEnvironment() {
   if (value !== "production" && value !== "preview" && value !== "development") return undefined;
   if (process.env.VERCEL_ENV === "production" && value !== "production") return undefined;
   if (process.env.VERCEL_ENV === "preview" && value !== "preview") return undefined;
+  if (process.env.CONTEXT_HOME_HOST === "cloudflare-container") {
+    if (process.env.VERCEL || process.env.VERCEL_ENV || process.env.NODE_ENV !== "production")
+      return undefined;
+    return value === "production" ? value : undefined;
+  }
   if (value === "production" && process.env.VERCEL_ENV !== "production") return undefined;
   return value;
 }
