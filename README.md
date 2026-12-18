@@ -1,31 +1,29 @@
 # <img src="docs/images/home.svg" width="30" alt=""> Context Home
 
-**English** · [简体中文](README.zh-CN.md)　 / 　[Try the demo](#try-the-demo) · [Deploy your own](#deploy-your-own) · [Explore the workspace](#inside-the-workspace) · [Connect an assistant](docs/agent-api.md)
+**English** · [简体中文](README.zh-CN.md)　 / 　[Tour](docs/tour.md) · [Try the demo](#try-the-demo) · [Deploy](#deploy-your-own) · [Connect an assistant](#connect-an-assistant) · [Explore the workspace](#inside-the-workspace)
 
-**Switch AI assistants without starting over.**
+Context Home is a private website for your calendar, project history and files. You host it yourself and choose what each AI assistant can read or change. When you switch assistants, your records stay in place.
 
-Context Home is a private website for your plans, bills, job search and more. You decide what each assistant can see and what it can change.
+In the [local demo](#try-the-demo), Muse suggests setting aside time to review a credit card bill before it’s due. Once you approve the event, Hermes can see it when planning a trip. Muse can’t read your calendar, and Hermes can’t see the bill.
 
-> “We’re meeting at the north entrance now. Put it on my calendar for half an hour before the train.”
+![Overview shows two weeks of plans, a change of meeting place and a proposal from Muse.](docs/images/overview.png)
 
-The train leaves at 09:10. Tell any connected assistant with permission to add events. On the day, ask another one with calendar access where to meet. It can look up the same entry. **08:40, Central Station, north entrance.**
+## One calendar, four assistants
 
-![Overview shows the next two weeks, the reason a group changed its meeting place and a reminder from Muse awaiting approval.](docs/images/overview.png)
+You can add plans through any assistant you authorize. In the demo, Hermes can add events directly. The other three need your approval.
 
-## Why a private website?
+| Task | Example |
+| --- | --- |
+| [Coordinate a trip](docs/tour.md#catching-a-train) | **Hermes** can read the next 14 days of events, including times and places. It sees a train departing at 09:10 and adds an 08:40 meeting at the north entrance of Central Station. |
+| [Prepare for a meeting](docs/tour.md#tomorrows-meeting) | **小豆** can see titles, dates and times for the next seven days. It suggests preparing two questions at 14:40 for the 15:00 design review. The room and budget note stay private. |
+| [Review upcoming charges](docs/tour.md#suggesting-events-without-reading-my-calendar) | A credit card bill and a photo storage renewal fall a day apart. **Muse** suggests reviewing both at 19:00 the evening before the bill is due. Context Home cannot make payments. |
+| [Plan for an interview](docs/tour.md#suggesting-events-without-reading-my-calendar) | Only **Grok Bot** has access to your applications. Harbor Radio has asked for two field recordings. Grok Bot suggests setting aside the evening before the interview to choose clips you have permission to share. |
 
-I like trying new assistants. Planning a single trip can take five apps. I might find a place on Douyin, pick a date in Feishu, pay a deposit with Alipay and order an adapter from JD. I might ask 小豆 about the trip, check an order with JoyAI or plan with Muse. Any of them could miss the change of meeting point we agreed on in a group chat.
-
-I don’t need to save every comment under a travel video. I want to keep the few details that matter later. When does the train leave? Why did we move the meeting point? Who’s picking up the equipment?
-
-- **Different assistants can reach the same records.** Once you deploy the site, a cloud assistant and a desktop assistant can each connect with their own key. Neither needs access to your home network. Your laptop can be off when you check your plans from your phone.
-- **I can see what needs fixing.** On the calendar, a missing room or a meeting entered twice is easy to spot. I can fill in a detail, remove something I no longer need and check what the site sent to each assistant today.
-
-When I switch, I can give the new assistant its own permissions and revoke the old key. My records stay where I can read and edit them.
+![Each assistant has its own permissions for reading records and adding events.](docs/images/agents.png)
 
 ## Try the demo
 
-Install Git and Node.js 24. You won’t need an account, a hosted database or a model key.
+Install Git and Node.js 24. The demo uses fictional data and needs no account, hosted database or model key.
 
 ~~~sh
 git clone https://github.com/Johnnyzlee/context-home.git
@@ -34,95 +32,92 @@ npm ci
 npm run demo
 ~~~
 
-Open the link after **Open Context Home** in your terminal. Try three things.
+Follow the **Open Context Home** link in your terminal. Approve a proposal from Muse, then check what Hermes can see.
 
-1. Search **Schedule** for “station”. The train leaves at 09:10. Hermes has already added “Meet at the station before the train” for 08:40.
-2. On **Overview**, choose **Review proposal**. See when Muse suggests checking the bill. Choose **Approve change** and find the new entry in Schedule.
-3. Open **Agents → 小豆 → View as**. Find tomorrow’s 15:00 design review. Can you see the room or the note about the budget?
+1. On **Overview**, choose **Review proposal** on the Muse card, then **Approve change**. This adds “Check renewals and the upcoming bill” to your calendar.
+2. Open **View as** for Muse. Select **Wallet · Bills**, then **Show records**. You’ll see the amount and due date. Muse can propose events but can’t read your calendar.
+3. Return to **All agents** and open **Hermes → View as**. The new event appears in Schedule. The bill itself stays private.
 
-[Four scripted clients](scripts/demo-agents.mjs) call the local API using separate temporary keys. All data is fictional. The demo runs without models or connections to the named products. Real assistants need an HTTP client or an adapter.
+[Four local scripts](scripts/demo-agents.mjs) call the API with separate temporary keys. The demo runs without a model or a connection to any of the named services. Switching languages in the top bar preserves the original text of your records. Run `npm run demo:zh` for Chinese examples.
 
-Switch languages in the top bar. Your records stay in their original language. To start with Chinese examples, run `npm run demo:zh`. Keep the demo local. Press `Ctrl+C` to stop and restart for a fresh workspace. [Follow the illustrated tour →](docs/tour.md)
+Keep the demo on your own machine. Press `Ctrl+C` to stop. Restart for a fresh workspace. [Explore more examples in the illustrated tour](docs/tour.md).
+
+## Keeping context across assistants
+
+An assistant connected to your calendar might know where a group plans to meet but have no access to the chat where the group changed its route. Recording the decision separately lets a new assistant understand it without reading the entire conversation.
+
+For the [neighborhood listening walk](docs/tour.md#from-an-idea-to-a-day-out), **Schedule** lists the new meeting place. A note in **Threads** explains why the group moved. The footbridge lift broke, and the route needs to be step-free. With access to both records, Hermes schedules a check of the side gate three days before the walk.
+
+Once you deploy the site, desktop and cloud assistants can connect without joining your home network. Even when your computer is off, you can use your phone to check the week ahead, fill in a missing location or remove an outdated entry.
 
 ## Deploy your own
 
-To check your plans from your phone or a cloud assistant while your computer is off, host a private copy. Both options use a **Neon** account and a [dedicated Postgres database](docs/setup.md#prepare-a-database). Install Git, Node.js 24 (with npm) and the PostgreSQL command-line tool `psql` first.
+Both options require Git, Node.js 24 with npm, the PostgreSQL command-line tool `psql`, a Neon account and a [dedicated Postgres database](docs/setup.md#prepare-a-database).
 
-| Host | What else you need | Get started |
-| --- | --- | --- |
-| **Vercel** | Vercel account | [Create a project, configure production and deploy](docs/setup.md#vercel) |
-| **Cloudflare** | Cloudflare account on Workers Paid and a running Docker engine | [Run the site on Cloudflare Containers](docs/setup.md#cloudflare) |
-
-Prefer to have Codex or Claude Code do the setup? [Copy this prompt](docs/setup.md#ask-a-coding-assistant). Sign in yourself and enter secrets directly in the provider’s settings. Keep passwords and keys out of the chat.
-
-## What would you share with each assistant?
-
-These are the choices in the demo. You can make different ones.
-
-| Agent | What I share and why |
+| Platform | What you need |
 | --- | --- |
-| **Hermes** | I trust it to **add events directly**. It can see the next 14 days of events, including times and places, plus all of Threads and Inventory. It added our 08:40 meetup and scheduled a projector test with gear I already own. |
-| **小豆** | I share **one week of plans**, just titles, dates and times. It sees the 15:00 design review and suggests I prepare two questions at 14:40. It can’t see the room or the budget note. |
-| **Muse** | I let it **keep track of bills**. It can see all of Wallet, including subscriptions, credit card bills, balances and memberships. It suggests checking both the bill and the photo storage renewal the day before the bill is due. It can’t pay bills, read my calendar or see my job applications. |
-| **Grok Bot** | Only Grok Bot can see **my job applications**. The radio station wants samples of my work. It suggests I use the evening before the interview to choose two recordings I’m allowed to share. The event title leaves out the station’s name. |
+| [Vercel](docs/setup.md#vercel) | A Vercel account. Deploy the Next.js project with the Vercel CLI. |
+| [Cloudflare](docs/setup.md#cloudflare) | A Cloudflare account on Workers Paid and a running Docker engine. The site runs on Cloudflare Containers. |
 
-![Hermes can add events directly. The other three assistants need approval and have different read permissions.](docs/images/agents.png)
+The [setup guide](docs/setup.md) covers database initialization, site settings and deployment checks. It includes a [setup prompt for Codex or Claude Code](docs/setup.md#ask-a-coding-assistant). Enter credentials locally or in the provider’s dashboard. Keep them out of chat.
 
-**An assistant can suggest an event without reading your calendar.** Muse and Grok Bot both do this. The new entry appears only after you approve it.
+## Connect an assistant
 
-![小豆 sees the time of the design review without the room or budget note and suggests a preparation block twenty minutes earlier.](docs/images/context-flow.svg)
+Your assistant needs to support HTTP requests, either directly or through an adapter. For a morning briefing, you can give it read-only access to today’s events.
 
-One detail is easy to miss. 小豆 can also see “Collect the birthday cake”. Its seven-day grant covers every eligible event in that window. If the titles are private, turn off calendar reads and leave proposals enabled. [Compare the two views.](docs/tour.md#tomorrows-meeting)
+1. Open **Agents → New agent**. Under **Permissions**, set **Read** to **All eligible entries in the window** and **Date window** to **Today**. Select only **Time**. Leave **Create** and **Update** on **Deny**, then select **Save permissions**.
+2. Check **View as** before issuing a key. Store the key in the assistant’s credential manager.
+3. Have the assistant [read today’s schedule](docs/agent-api.md#a-minimal-read) when preparing the briefing. If you switch assistants, revoke the old key and give the new assistant its own permissions.
 
-### What did my assistants receive today?
+### Preview access
 
-**Agents → Today’s activity** shows the kinds of records the site returned to each assistant and how many. Open **Activity** to inspect individual requests. Two reads of the same record count twice.
+![The owner sees the full design review. 小豆 sees the title and time and can propose a preparation slot.](docs/images/context-flow.svg)
 
-![Grok Bot received an application and an interview. Muse received subscriptions, a credit account and a bill.](docs/images/today.png)
+Calendar permissions apply to dates and fields. In the demo, the seven-day window for 小豆 includes the birthday cake pickup as well as the design review. To keep titles private, disable calendar reads and allow proposals only. [Compare both views](docs/tour.md#tomorrows-meeting).
 
-You can limit calendar dates and fields, and share a file individually. Career, Wallet and Diary grants apply to whole modules. For example, Wallet also includes the balances and memberships the API exposes. Context Home can’t see what assistants read elsewhere or recall copies they already received. [Read the permission guide.](docs/agent-api.md#what-a-grant-means)
+You can share files individually. Permissions for Wallet, Career and Diary apply to each module as a whole. For example, Muse can read balances and memberships as well as bills. [See the full permission guide](docs/agent-api.md#what-a-grant-means).
+
+### Activity
+
+**Agents → Today’s activity** counts the records returned to each assistant by module. Reading one record twice counts twice. Open **Activity** to inspect individual requests.
+
+![A daily breakdown of records returned by module and assistant.](docs/images/today.png)
+
+The log covers requests to this site only. Revoking access blocks future reads and writes, but copies already downloaded may remain with the assistant.
 
 ## Inside the workspace
 
-Overview brings together the next 14 days, a recent update and one proposal awaiting your decision. Alongside Agents, ten more pages help with everyday questions. Select a screenshot to enlarge it.
-
-### Am I interested, or did I say yes?
+**Overview** shows the next 14 days, a recent project update and one proposal awaiting review. Select any screenshot to enlarge it.
 
 | Radar | Schedule |
 | --- | --- |
-| [![Pottery registration and a call for neighborhood sounds on Radar.](docs/images/radar.png)](docs/images/radar.png) | [![A team meeting and a recorder pickup with times, places and notes.](docs/images/schedule.png)](docs/images/schedule.png) |
-| Pottery registration opens soon. Save the date while you find out if beginners can borrow tools. Your weekend stays open. | Twelve neighbors are coming on the listening walk. Put the walk, equipment pickup and return on the calendar. Set the weekly team meeting to repeat. |
-
-### Why did we change our minds?
+| [![Pottery registration and a call for neighborhood sounds.](docs/images/radar.png)](docs/images/radar.png) | [![A team meeting and a recorder pickup with times and locations.](docs/images/schedule.png)](docs/images/schedule.png) |
+| Save the registration date for a pottery class while you check whether beginners can borrow tools. The class stays off your calendar until you decide to attend. | Schedule the walk, recorder pickup and equipment return as separate events. Set weekly meetings to repeat. |
 
 | Threads | Diary |
 | --- | --- |
-| [![The group moved to the courtyard because the footbridge lift broke.](docs/images/threads.png)](docs/images/threads.png) | [![A diary entry about listening with a follow-up the next day.](docs/images/diary.png)](docs/images/diary.png) |
-| The footbridge lift broke and the route needs to be step-free. Keep the reason next to the new meeting place. If someone suggests the bridge again, you know what to check. | Yesterday I wanted to try listening without naming every sound. Today I left myself a note. For the first time, I noticed the silence between train announcements. |
-
-### What should I prepare?
+| [![The group moved to the courtyard because the footbridge lift broke.](docs/images/threads.png)](docs/images/threads.png) | [![A diary entry with a follow-up the next day.](docs/images/diary.png)](docs/images/diary.png) |
+| Keep decisions with the events that led to them. When planning the next walk, check why the group changed routes. | Write a dated entry and add observations later. All four demo assistants have diary access turned off. |
 
 | Career | Wallet |
 | --- | --- |
-| [![A sound editor application with its history, next step and confirmed interview.](docs/images/career.png)](docs/images/career.png) | [![A trial ending soon and an upcoming photo storage renewal.](docs/images/wallet.png)](docs/images/wallet.png) |
-| Harbor Radio wants two clips. Keep the job requirements, conversation history and next step together. Check which recordings you have permission to share before the interview. | A language class trial ends soon. Family photo storage costs $6 a month. Check how much space everyone uses before deciding whether to change plans. |
-
-### What do I already have?
+| [![A sound editor application with its history and confirmed interview.](docs/images/career.png)](docs/images/career.png) | [![A trial ending soon and an upcoming photo storage renewal.](docs/images/wallet.png)](docs/images/wallet.png) |
+| Keep the job description, correspondence and next step with each application. Before the interview, check which samples the producer requested. | Review trial end dates, subscriptions and credit card bills together before deciding whether to renew or change plans. |
 
 | Inventory | Files |
 | --- | --- |
-| [![The projector model and ports alongside a laptop and a speaker for movie night.](docs/images/inventory.png)](docs/images/inventory.png) | [![Download an itinerary or share it temporarily. The ID file is an empty example.](docs/images/files.png)](docs/images/files.png) |
-| “What do I need for movie night?” With models and ports on file, an assistant can spot a use for that spare speaker. Connect the laptop to the projector over HDMI, then plug the speaker into the 3.5 mm output. You already own both cables. | Find your itinerary at check-in without searching a cloud drive. Download it yourself or share that file with any connected assistant for up to an hour. Revoke access sooner if you like. |
+| [![Models and ports for a laptop, a projector and a speaker.](docs/images/inventory.png)](docs/images/inventory.png) | [![An itinerary, a wiring checklist and a text placeholder for an ID copy.](docs/images/files.png)](docs/images/files.png) |
+| Record models, ports and storage locations. For [movie night](docs/tour.md#movie-night-at-home), an assistant can suggest connecting the laptop to the projector over HDMI and plugging a spare speaker into its 3.5 mm output. | Download an itinerary at check-in or let an assistant retrieve it. Each grant covers one file for up to an hour. You can revoke it earlier. |
 
-Files live in the workspace database without end-to-end encryption. The sample ID copy is a text placeholder. Never upload real documents to the demo.
-
-### What stays with me?
+Files are stored in the workspace database without end-to-end encryption. The sample ID copy is a text placeholder. Never upload real documents to the demo.
 
 | Notes | Settings |
 | --- | --- |
-| [![A reusable field guide for a listening walk.](docs/images/notes.png)](docs/images/notes.png) | [![Language, appearance and session settings.](docs/images/settings.png)](docs/images/settings.png) |
-| Keep a checklist for the next walk. Test the route, listen before recording and ask before sharing. Notes are MDX pages maintained in source. | Switch languages, choose light or dark mode and check how long a login lasts. Follow the link to review or revoke assistant access. |
+| [![A field recording guide for a listening walk.](docs/images/notes.png)](docs/images/notes.png) | [![Language, appearance and session settings.](docs/images/settings.png)](docs/images/settings.png) |
+| Keep reusable guides, such as an equipment and consent checklist for field recordings. Notes are MDX files maintained in the source tree. | Switch language or theme, check session duration and open the agent settings. Assistants cannot access Notes or Settings. |
 
-Notes and Settings have no agent endpoints. None of the four demo assistants can read your diary. You can use the whole website with every assistant turned off.
+## Updates and feedback
+
+Follow [recent changes](https://github.com/Johnnyzlee/context-home/commits/main/) or share a use case in [GitHub Issues](https://github.com/Johnnyzlee/context-home/issues). Use fictional data in reports and screenshots. Omit credentials, database URLs and personal details.
 
 [Product tour](docs/tour.md) · [Setup guide](docs/setup.md) · [Agent API](docs/agent-api.md) · [简体中文](README.zh-CN.md)
