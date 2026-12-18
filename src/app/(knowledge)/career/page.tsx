@@ -29,11 +29,11 @@ export default async function CareerPage() {
       <PageHeading
         eyebrow="CAREER PLANNING"
         title="Career"
-        description="Keep core documents, full-time and internship opportunities, applications, and career activity together."
+        description="Track opportunities, interviews and the next step for each role."
         actions={
           <span className="count-chip">
             <BriefcaseBusiness aria-hidden="true" />
-            Owner only
+            Owner view
           </span>
         }
       />
@@ -62,11 +62,11 @@ export default async function CareerPage() {
         </Link>
       </nav>
 
-      <div className="career-document-cards">
+      {careerDocuments.length > 0 && <div className="career-document-cards">
         <section className="knowledge-card career-document-card" aria-label="Resume">
           <SectionHeading
             title="Resume"
-            description={careerDocuments.length ? "Saved document links." : "No documents linked."}
+            description="Saved document links."
           />
           <ul className="career-resume-list">
             {careerDocuments.map((document) => (
@@ -83,7 +83,7 @@ export default async function CareerPage() {
             ))}
           </ul>
         </section>
-      </div>
+      </div>}
 
       <section className="career-columns" aria-label="Career tracking">
         <article className="knowledge-card career-tracker-card">

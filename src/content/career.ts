@@ -1,4 +1,5 @@
 import "server-only";
+import { isDemo } from "@/lib/database-config";
 
 import { dateKeyInHongKong } from "@/lib/calendar";
 
@@ -79,7 +80,20 @@ export const careerActivityStatusLabels: Record<
 
 export const careerDocuments: readonly { id: string; title: string; href: string }[] = [];
 export const careerOpportunities: readonly CareerOpportunity[] = [];
-export const careerActivities: readonly CareerActivity[] = [];
+export const careerActivities: readonly CareerActivity[] = isDemo()
+  ? [
+      {
+        id: "radio-portfolio",
+        title: "Portfolio chat with Harbor Radio",
+        date: dateKeyInHongKong(new Date(Date.now() + 4 * 86400000)),
+        time: "13:30",
+        location: "Studio 3",
+        kind: "interview",
+        status: "confirmed",
+        note: "Ask how the team gets permission to share street recordings.",
+      },
+    ]
+  : [];
 
 function getCareerActivityEndDate(activity: CareerActivity) {
   return activity.endsOn ?? activity.date;

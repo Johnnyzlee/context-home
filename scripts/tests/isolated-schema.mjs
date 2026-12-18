@@ -15,7 +15,7 @@ export function testModules(client, intercept = () => {}, overrides = {}) {
   return sourceLoader({
     ...overrides,
     "@/lib/auth-server": { requireSession: async (role) => assert.equal(role, "owner") },
-    "@/lib/database-config": { databaseConnection: () => "postgres://isolated.invalid" },
+    "@/lib/database-config": { isDemo: () => false, databaseConnection: () => "postgres://isolated.invalid" },
     "@/lib/sql-client": { sqlClient: () => sql },
     "next/cache": { revalidatePath() {} },
     "next/navigation": {

@@ -254,22 +254,42 @@ async function initialize() {
       await db.query(
         `INSERT INTO wallet_subscriptions(id,service,plan,amount,currency,billing_interval,billing_unit,auto_renew,date,notes)
          VALUES (gen_random_uuid(),'Photo storage','Family',6,'USD',1,'month',true,$1,'Check how much space we use before renewing.'),
-         (gen_random_uuid(),'Language club','Trial',0,'USD',NULL,NULL,false,$2,'Decide after the last conversation class.')`,
+         (gen_random_uuid(),'Language club','Trial',0,'USD',2,'week',false,$2,'Decide after the last conversation class.')`,
         [day(11), day(3)],
       );
       await db.query(
-        `INSERT INTO diary_entries(id, diary_date, body) VALUES (gen_random_uuid(),$1,$2)`,
+        `WITH entry AS (
+           INSERT INTO diary_entries(id, diary_date, body, created_at, updated_at)
+           VALUES (gen_random_uuid(),$1,$2,now()-interval '1 day',now()-interval '1 day') RETURNING id
+         ) INSERT INTO diary_messages(id, entry_id, body)
+           SELECT gen_random_uuid(), id, 'Tried it on the train. For once I noticed the pause between two announcements.' FROM entry`,
         [
           day(-1),
           "I kept trying to identify every sound on the walk home. Tomorrow I want to try listening without naming anything.",
         ],
       );
-      await db.exec(`INSERT INTO inventory_items(id,name,category,location,notes) VALUES
-        (gen_random_uuid(),'Stereo microphone','Recording kit','Blue pouch','Pack the windscreen for outdoor stops.'),
-        (gen_random_uuid(),'Rechargeable batteries','Recording kit','Desk drawer','Two charged pairs.'),
-        (gen_random_uuid(),'Travel adapter','Travel','Front pocket of the blue suitcase','Pack it with the charger.'),
-        (gen_random_uuid(),'Spare bike lights','Cycling','Hall cupboard','Charge before a night ride.'),
-        (gen_random_uuid(),'Pocket radio','Audio','Window shelf','The tuning dial needs a new screw.')`);
+      await db.query(
+        `WITH progress AS (
+           INSERT INTO career_application_progress(application_id,current_status,next_step,history)
+           VALUES ($1,'Portfolio chat confirmed','Choose two clips cleared for sharing.',$2::jsonb)
+           RETURNING application_id
+         ) INSERT INTO career_web_applications(application_id,organization,role_title,track,creation_hash)
+           SELECT application_id,'Harbor Radio','Sound editor','Part-time',
+                  encode(sha256(convert_to(application_id,'UTF8')),'hex') FROM progress`,
+        [
+          "web-" + randomUUID(),
+          JSON.stringify([
+            { date: day(-6), description: "Met the producer at the community radio open day." },
+            { date: day(-2), description: "The studio asked for two short examples of field recording." },
+          ]),
+        ],
+      );
+      await db.exec(`INSERT INTO inventory_items(id,name,category,model,location,notes) VALUES
+        (gen_random_uuid(),'Stereo microphone','Recording kit','Stereo XY','Blue pouch','Pack the windscreen for outdoor stops.'),
+        (gen_random_uuid(),'Rechargeable batteries','Recording kit','AA · 4 pack','Desk drawer','Two charged pairs.'),
+        (gen_random_uuid(),'Travel adapter','Travel','Universal · Dual USB-C','Front pocket of the blue suitcase','Pack it with the charger.'),
+        (gen_random_uuid(),'Spare bike lights','Cycling','Front and rear set','Hall cupboard','Charge before a night ride.'),
+        (gen_random_uuid(),'Pocket radio','Audio','Portable FM','Window shelf','The tuning dial needs a new screw.')`);
 
       const week = { ...closedPolicy, read: "window", create: "review", fields: ["time", "location"] };
       const agents = [

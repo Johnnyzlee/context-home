@@ -109,7 +109,7 @@ export default async function DiaryPage({ searchParams }: DiaryPageProps) {
           eyebrow="PRIVATE JOURNAL"
           title="Diary"
           description="Write dated private entries and continue the conversation with messages to yourself."
-          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner only</span>}
+          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner view</span>}
         />
         <DiaryStorageCard configured={false} />
       </div>
@@ -131,7 +131,7 @@ export default async function DiaryPage({ searchParams }: DiaryPageProps) {
           eyebrow="PRIVATE JOURNAL"
           title="Diary"
           description="Write dated private entries and continue the conversation with messages to yourself."
-          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner only</span>}
+          actions={<span className="count-chip"><MessageSquareText aria-hidden="true" /> Owner view</span>}
         />
         <DiaryStorageCard configured />
       </div>

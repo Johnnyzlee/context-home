@@ -23,6 +23,12 @@ test("Overview cards check the Owner before querying the database", async () => 
   await assert.rejects(load("src/lib/agents/daily.ts").todaysActivity, /denied/);
 });
 
+test("The demo catalogue and radio interview stay out of a regular workspace", () => {
+  const load = sourceLoader({ "@/lib/database-config": { isDemo: () => false } });
+  assert.deepEqual(load("src/content/files.ts").knowledgeFiles, []);
+  assert.deepEqual(load("src/content/career.ts").careerActivities, []);
+});
+
 test("Fictional assistants see distinct projections and an approved suggestion reaches Schedule once", async (t) => {
   const original = process.env;
   const key = () => "cha_" + randomBytes(32).toString("base64url");
@@ -65,6 +71,11 @@ test("Fictional assistants see distinct projections and an approved suggestion r
   });
   await runExamples(3000, keys);
   assert.equal(requests.length, 3);
+  const { cards } = await load("src/lib/career-progress.ts").getApplicationCards();
+  assert.equal(cards[0].opportunity.organization, "Harbor Radio");
+  assert.equal(cards[0].progress.history.length, 2);
+  assert.equal(load("src/content/career.ts").careerActivities[0].id, "radio-portfolio");
+  assert.equal(load("src/content/files.ts").knowledgeFiles[0].name, "route-cards-print.pdf");
   const { todaysActivity } = load("src/lib/agents/daily.ts");
   const { agents } = await todaysActivity();
   assert.equal(agents.length, 4);
@@ -96,7 +107,8 @@ test("Fictional assistants see distinct projections and an approved suggestion r
   assert.deepEqual(Object.keys(dou), ["schedules"]);
   assert.deepEqual(Object.keys(hermes), ["schedules"]);
   assert.ok(muse["threads/events"].items.some((e) => e.body.includes("school pickup")));
-  assert.ok(!muse.diary && !muse.wallet && !muse.inventory && !muse.radar);
+  assert.ok(!muse.diary && !muse.wallet && !muse.inventory && !muse.radar && !muse.career);
+  assert.ok(!muse["career/activities"] && !muse.files && !muse.notes);
   assert.ok(dou.schedules.items.every((e) => !("notes" in e || "location" in e || "tags" in e)));
   assert.ok(!dou.schedules.items.some((e) => e.title === "Train to Harbor Bay"));
   assert.ok(hermes.schedules.items.some((e) => e.location?.startsWith("Central Station")));

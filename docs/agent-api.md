@@ -1,5 +1,7 @@
 # Connecting an assistant
 
+**English** · [简体中文](agent-api.zh-CN.md)　 / 　[Home](../README.md) · [Tour](tour.md) · [Setup](setup.md)
+
 [Context Home](../README.md) is the shared record. Your assistant or its adapter makes authenticated HTTP requests. A name in the Agents screen does not install a connector or start a background job.
 
 ## A first connection

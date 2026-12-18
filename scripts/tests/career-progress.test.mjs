@@ -14,6 +14,7 @@ test("application actions and data operations require Owner before storage acces
         },
       },
       "@/lib/database-config": {
+        isDemo: () => false,
         databaseConnection() {
           accessed = true;
         },
@@ -105,7 +106,7 @@ test("application text keeps line breaks, punctuation and isolated safe links", 
 test("an unavailable deletion state hides Pipeline cards", async () => {
   const load = sourceLoader({
     "@/lib/auth-server": { requireSession: async () => {} },
-    "@/lib/database-config": { databaseConnection: () => undefined },
+    "@/lib/database-config": { isDemo: () => false, databaseConnection: () => undefined },
   });
   assert.deepEqual(await load("src/lib/career-progress.ts").getApplicationCards(), {
     available: false,
@@ -257,7 +258,7 @@ test("Passed groups web and registry cards without losing progress or allowing s
     };
     const load = sourceLoader({
       "@/lib/auth-server": { requireSession: async (role) => assert.equal(role, "owner") },
-      "@/lib/database-config": { databaseConnection: () => "isolated" },
+      "@/lib/database-config": { isDemo: () => false, databaseConnection: () => "isolated" },
       "@/content/career": {
         careerOpportunities: [original],
         careerTrackLabels: { internship: "Internship" },

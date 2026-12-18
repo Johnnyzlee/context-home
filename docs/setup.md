@@ -1,5 +1,7 @@
 # Running Context Home
 
+**English** · [简体中文](setup.zh-CN.md)　 / 　[Home](../README.md) · [Tour](tour.md) · [Agent API](agent-api.md)
+
 For a first look, use the [local demo](../README.md#try-the-demo). This project is a single-owner personal workspace. The repository contains fictional examples. Keep a real instance, its source-managed content and its database private.
 
 ## Local demo
@@ -46,7 +48,7 @@ The [connection checks](../src/lib/database-config.ts) reject mismatches. Use se
 
 - The Owner signs in through the browser. Password sessions last 400 days and renew on eligible page visits after 24 hours. Signing out clears only that browser’s cookie. Rotate the signing secret to invalidate outstanding browser sessions. Agent keys must be revoked independently.
 - [Notes](../src/content/notes.ts) use trusted MDX. [Files](../src/content/files.ts) lists metadata only. [Career](../src/content/career.ts) includes optional source-managed records. A web login cannot conceal files from someone with repository access. Never commit personal content to a public repository or serve private documents from a public directory.
-- Local demo fixtures live in [demo.ts](../src/lib/demo.ts). A normal database starts without those records. The sample field guide in Notes is part of the source.
+- The local demo uses [sample data](../src/lib/demo.ts), a demo-only Career event and sample Files metadata. A normal workspace starts without those records. The sample field guide in Notes is part of the source.
 - Dates for planning and activity reports use the Hong Kong calendar. Radar additionally preserves its own milestone time zones. Calendar entries, wallet records and reminders do not contact external services or send notifications.
 - Review [agent permissions and limits](agent-api.md) before sharing any data. This is a personal project with no independent security audit.
 

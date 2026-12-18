@@ -37,7 +37,7 @@ export default async function ThreadsPage({ searchParams }: { searchParams: Prom
   const selected = (tagId: string) => !data.filtered || data.selected.includes(tagId);
   const allSelected = data.tags.every(tag => selected(tag.id)) && data.showUntagged;
   return <div className="page-stack threads-page">
-    <PageHeading eyebrow="ONGOING STORIES" title="Threads" description="Keep events, progress, and thoughts together. Pick a thread to continue its story." actions={<span className="count-chip"><GitBranch aria-hidden="true" /> Owner only</span>} />
+    <PageHeading eyebrow="ONGOING STORIES" title="Threads" description="Keep events, progress, and thoughts together. Pick a thread to continue its story." actions={<span className="count-chip"><GitBranch aria-hidden="true" /> Owner view</span>} />
     <ThreadFeedback error={first(params.error)} />
     <details className="knowledge-card diary-composer" open={data.tags.length === 0 && data.total === 0 && data.closedCount === 0}>
       <summary><Plus aria-hidden="true" /> New thread</summary>

@@ -10,9 +10,9 @@ export default async function FilesPage() {
   return (
     <div className="page-stack">
       <PageHeading
-        eyebrow="PRIVATE STORAGE"
+        eyebrow="PRIVATE CATALOGUE"
         title="Files"
-        description="An index of private files. Real files must be served through protected routes, never from the public directory."
+        description="Find the right version by name, description and date."
         actions={<span className="count-chip">{knowledgeFiles.length} entries</span>}
       />
       {knowledgeFiles.length > 0 ? (
@@ -42,13 +42,13 @@ export default async function FilesPage() {
               })}
             </div>
           </section>
-          <p className="helper-text">Real uploads and downloads must use authenticated routes.</p>
+          <p className="helper-text">This catalogue lists metadata only. Files stay in your own storage.</p>
         </>
       ) : (
         <div className="knowledge-card empty-state">
           <File aria-hidden="true" />
-          <h3>No private files</h3>
-          <p>Private file entries will appear here after they are added through protected storage.</p>
+          <h3>No catalogue entries</h3>
+          <p>Add file descriptions to the catalogue in your private source files.</p>
         </div>
       )}
     </div>

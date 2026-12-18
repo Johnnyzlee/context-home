@@ -1,0 +1,44 @@
+<svg xml:lang="zh-CN" xmlns="http://www.w3.org/2000/svg" width="1080" height="356" viewBox="0 0 1080 356" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+  <title>从一场会议到一条待审批的提议</title>
+  <desc>你保存了完整的会议记录。小豆能读取七天内的日程和时间，看不到会议室和预算备注。它提议在会前预留二十分钟，等你决定。</desc>
+  <rect width="1080" height="356" rx="20" fill="#f3f7f5"/>
+  <rect x="24" y="24" width="322" height="206" rx="14" fill="white" stroke="#d7e3dc"/>
+  <rect x="385" y="24" width="310" height="206" rx="14" fill="#105949"/>
+  <rect x="734" y="24" width="322" height="206" rx="14" fill="white" stroke="#d7e3dc"/>
+  <g fill="none" stroke="#347562" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M350 127h29m-8-8 8 8-8 8M699 127h29m-8-8 8 8-8 8"/>
+    <path d="M895 235v20m-7-7 7 7 7-7M185 256v-20m-7 7 7-7 7 7"/>
+  </g>
+  <g font-size="13" font-weight="700" letter-spacing="1.7" fill="#297460">
+    <text x="48" y="59">你记下的日程</text>
+    <text x="409" y="59" fill="#c0e6d6">CONTEXT HOME API</text>
+    <text x="758" y="59">小豆能看到的日程</text>
+  </g>
+  <g font-weight="650" font-size="23" fill="#162923">
+    <text x="48" y="101">团队设计评审</text>
+    <text x="409" y="101" fill="white">你给小豆的权限</text>
+    <text x="758" y="101">团队设计评审</text>
+  </g>
+  <g font-size="18" fill="#355149">
+    <text x="48" y="134">明天 · 15:00</text>
+    <text x="48" y="166">A 会议室</text>
+    <text x="48" y="198">预算留到会后单独讨论。</text>
+    <g fill="#e2f4ed">
+      <text x="409" y="134">未来 7 天 · 包含时间</text>
+      <text x="409" y="166">隐藏地点和备注</text>
+      <text x="409" y="198">新增日程需要你批准</text>
+    </g>
+    <text x="758" y="134">明天 · 15:00</text>
+  </g>
+  <rect x="758" y="166" width="213" height="34" rx="8" fill="#e9f4ef"/>
+  <path d="M774 181v-3a4 4 0 0 1 8 0v3m-10 0h12v10h-12z" fill="none" stroke="#105949" stroke-width="1.7" stroke-linejoin="round"/>
+  <text x="793" y="188" font-size="15" font-weight="550" fill="#105949">看不到会议室和预算备注</text>
+  <rect x="24" y="261" width="1032" height="71" rx="14" fill="#fff" stroke="#d7e3dc"/>
+  <g font-size="18" fill="#172a23" font-weight="600">
+    <text x="48" y="303">由你批准或拒绝</text>
+    <text x="499" y="303">14:40 · 为设计评审准备两个问题</text>
+  </g>
+  <path d="M455 296H280m8-8-8 8 8 8" fill="none" stroke="#347562" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="913" y="281" width="118" height="31" rx="16" fill="#fff2d6"/>
+  <text x="972" y="301" font-size="14" font-weight="650" fill="#8c5015" text-anchor="middle">待审批</text>
+</svg>
